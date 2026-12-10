@@ -4274,10 +4274,10 @@ function buildLotScreens(){
     var s = x[0], av = x[2], w = document.getElementById('perfil-' + x[1]);
     var lista = '<div class="card"><div class="title-band">Lotações — municípios <span class="tag">RF008 · RF010 · RF024</span></div><div class="body">'
       + '<div class="note">A lotação é definida e efetivada no SILS. Escolha um município para ver as vagas, <b>lotar um servidor</b> na vaga e emitir o comprovante. Os dados da lotação e o comprovante seguem automaticamente ao Sistema Admissional. Gerente e Analista podem registrar e consultar.</div>'
-      + '<div id="lotTabs'+s+'" style="margin-bottom:12px;"></div><div id="lotRef'+s+'"></div><div id="lotMuns'+s+'"></div></div></div>';
+      + '<div id="lotTabs'+s+'" style="margin-bottom:12px;"></div><div id="lotRef'+s+'"></div><div id="lotKpi'+s+'"></div><div id="lotMuns'+s+'"></div></div></div>';
     var det = '<div class="card"><div class="title-band"><span id="lotMunTitulo'+s+'">Lotações</span> <span class="tag">RF008 · RF010</span></div><div class="body">'
       + '<div id="lotRefD'+s+'"></div><div id="lotMunResumo'+s+'" style="display:flex;gap:12px;margin-bottom:14px;"></div>'
-      + '<div class="lot-filtros"><select id="lotFiltro'+s+'" onchange="renderLotMun()"><option value="">Todas as vagas</option><option value="disp">Disponíveis</option><option value="lot">Lotadas</option></select><input id="lotBusca'+s+'" placeholder="Buscar por escola, disciplina ou servidor" oninput="renderLotMun()"></div>'
+      + '<div class="lot-filtros"><select id="lotFiltro'+s+'" onchange="renderLotMun()"><option value="">Todas as vagas</option><option value="disp">Disponíveis</option><option value="lot">Lotadas</option></select><input id="lotBusca'+s+'" placeholder="Buscar por escola, disciplina ou servidor" oninput="renderLotMun()"><span style="flex:1"></span><button class="btn btn-navy" onclick="lotBaixar(\'mun\')">⬇ Baixar relatório (preenchidas e disponíveis)</button></div>'
       + '<table><thead><tr><th>Escola</th><th>Disciplina</th><th>CH</th><th>Situação</th><th>Servidor lotado</th><th>Envio ao Admissional</th><th></th></tr></thead><tbody id="lotMunBody'+s+'"></tbody></table>'
       + '<div style="margin-top:16px;"><button class="btn btn-outline" onclick="go(\'LT'+s+'\')">← Voltar aos municípios</button></div></div></div>';
     w.insertAdjacentHTML('beforeend', '<div class="screen" id="scr-LT'+s+'">'+lotChrome(av,'<b>Lotações</b>',lista)+'</div><div class="screen" id="scr-LM'+s+'">'+lotChrome(av,'Lotações &nbsp;›&nbsp; <b id="lotCrumb'+s+'">Município</b>',det)+'</div>');
@@ -4299,12 +4299,44 @@ function renderLotacoes(){
     return '<span class="'+(t===lotTipo?'active':'')+'" onclick="setLotTipo(\''+t+'\')">Tipo '+t+' ('+n+')</span>';
   }).join('') + '</div>';
   document.getElementById('lotRef'+s).innerHTML = lotRef();
+  var dv = vagasLot.filter(function(x){ return x.tipo === lotTipo; }), pr = dv.filter(function(x){ return x.lot; }).length;
+  var kp = function(n,l,c){ return '<div style="flex:1;background:#fff;border:1.5px solid var(--gray-200);border-radius:10px;padding:10px 16px;"><div style="font-size:22px;font-weight:700;color:'+c+';">'+n+'</div><div style="font-size:12px;color:var(--muted);">'+l+'</div></div>'; };
+  document.getElementById('lotKpi'+s).innerHTML = '<div style="display:flex;gap:12px;align-items:stretch;margin-bottom:16px;">' + kp(dv.length,'Vagas do Tipo '+lotTipo,'var(--navy-700)') + kp(pr,'Preenchidas (lotadas)','var(--green-dark)') + kp(dv.length-pr,'Disponíveis para lotação','#8A6100') + '<button class="btn btn-navy" style="align-self:center;" onclick="lotBaixar(\'geral\')">⬇ Baixar relatório (preenchidas)</button></div>';
   var duais = vagasLot.filter(function(x){ return x.tipo === lotTipo; });
   var muns = duais.map(function(x){ return x.mun; }).filter(function(m,i,arr){ return arr.indexOf(m) === i; });
   box.innerHTML = muns.map(function(m){
     var v = duais.filter(function(x){ return x.mun===m; }), l = v.filter(function(x){ return x.lot; }).length;
     return '<div class="muni-row" style="margin-bottom:10px;"><div><div class="name">'+m+'</div><div class="meta">'+v.length+' vagas · '+l+' lotadas · '+(v.length-l)+' disponíveis</div></div><button class="btn btn-navy" onclick="abrirMunLot(\''+m+'\')">Abrir</button></div>';
   }).join('');
+}
+
+function lotCsv(escopo){
+  var q = function(v){ return '"' + String(v == null ? '' : v).replace(/"/g,'""') + '"'; };
+  var tmp = document.createElement('div'); tmp.innerHTML = lotRef();
+  var ref = tmp.textContent;
+  var base = vagasLot.filter(function(x){ return x.tipo === lotTipo && (escopo === 'geral' || x.mun === lotMunAtual); });
+  var pr = base.filter(function(x){ return x.lot; }), dp = base.filter(function(x){ return !x.lot; });
+  var vagas = escopo === 'geral' ? pr : pr.concat(dp);
+  var titulo = escopo === 'geral' ? 'Relatório de lotações — vagas preenchidas — Tipo ' + lotTipo : 'Relatório de lotações — ' + lotMunAtual + ' — Tipo ' + lotTipo;
+  var L = [];
+  L.push(q(titulo));
+  L.push(q('Gerado em ' + new Date().toLocaleDateString('pt-BR') + ' · SACV — SEDUC-AM / GELOT'));
+  L.push(q(ref));
+  L.push([q('Total de vagas'), base.length, q('Preenchidas'), pr.length, q('Disponíveis'), dp.length].join(';'));
+  L.push('');
+  L.push(['Tipo','Município','Escola','Disciplina','Carga horária','Situação','Servidor','CPF','Data da lotação','Nº do comprovante','Registrado por','Envio ao Admissional','Anexo'].map(q).join(';'));
+  vagas.forEach(function(x){
+    var l = x.lot;
+    L.push([x.tipo,x.mun,x.esc,x.disc,x.ch, l ? 'Preenchida' : 'Disponível', l?l.servidor:'', l?l.cpf:'', l?l.data:'', l?l.n:'', l?l.por:'', l?l.envio:'', l?l.anexo:''].map(q).join(';'));
+  });
+  return '\ufeff' + L.join('\r\n');
+}
+function lotBaixar(escopo){
+  var nome = 'lotacoes_' + (escopo === 'geral' ? 'preenchidas' : lotMunAtual.toLowerCase().normalize('NFD').split('').filter(function(c){ return c < '\u0300' || c > '\u036f'; }).join('').split(' ').join('_')) + '_' + (lotTipo === 'Regular' ? 'regular' : 'indigena') + '.csv';
+  var blob = new Blob([lotCsv(escopo)], {type:'text/csv;charset=utf-8'});
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
 }
 function abrirMunLot(m){ lotMunAtual = m; go('LM'+lotSfx()); }
 function renderLotMun(){
