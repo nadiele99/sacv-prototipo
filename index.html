@@ -4246,7 +4246,8 @@ renderChips();
 
 // ===== Lotações por município (RF008 registrar · RF010 comprovante · RF024 envio ao Admissional) =====
 const MUNS_LOT = ['Manaus','Parintins','Itacoatiara','São Gabriel da Cachoeira','Tefé'];
-let lotSeq = 3;
+let lotSeq = 4;
+let lotTipo = 'Regular';
 let vagasLot = [
   {id:1, mun:'Manaus', esc:'E.E. Central', disc:'Matemática', ch:'40h', tipo:'Regular', lot:{n:'LOT-2026-0003', servidor:'Ana Paula Ferreira', cpf:'***.456.789-**', data:'07/12/2026', por:'Gerente', envio:'Enviado', anexo:''}},
   {id:2, mun:'Manaus', esc:'E.E. Mayara', disc:'Português', ch:'20h', tipo:'Regular', lot:{n:'LOT-2026-0001', servidor:'Marina Souza Costa', cpf:'***.987.123-**', data:'01/12/2026', por:'Analista', envio:'Pendente', anexo:''}},
@@ -4258,7 +4259,10 @@ let vagasLot = [
   {id:8, mun:'Itacoatiara', esc:'E.E. Vitória Régia', disc:'Ciências', ch:'40h', tipo:'Regular', lot:null},
   {id:9, mun:'São Gabriel da Cachoeira', esc:'E.E. Nova Aliança', disc:'Português', ch:'40h', tipo:'Indígena', lot:null},
   {id:10, mun:'São Gabriel da Cachoeira', esc:'E.E. Rio Negro', disc:'Matemática', ch:'20h', tipo:'Indígena', lot:null},
-  {id:11, mun:'Tefé', esc:'E.E. Brasileiro', disc:'Matemática', ch:'40h', tipo:'Regular', lot:null}
+  {id:11, mun:'Tefé', esc:'E.E. Brasileiro', disc:'Matemática', ch:'40h', tipo:'Regular', lot:null},
+  {id:12, mun:'Benjamin Constant', esc:'E.E. Indígena Ticuna', disc:'Língua Portuguesa', ch:'40h', tipo:'Indígena', lot:{n:'LOT-2026-0004', servidor:'Rosa Maria Tikuna', cpf:'***.159.753-**', data:'08/12/2026', por:'Analista', envio:'Enviado', anexo:''}},
+  {id:13, mun:'Benjamin Constant', esc:'E.E. Indígena Ticuna', disc:'Ciências', ch:'20h', tipo:'Indígena', lot:null},
+  {id:14, mun:'Santa Isabel do Rio Negro', esc:'E.E. Indígena Baré', disc:'Matemática', ch:'40h', tipo:'Indígena', lot:null}
 ];
 let lotMunAtual = null;
 function lotSfx(){ return perfil === 'gerente' ? 'g' : 'a'; }
@@ -4270,29 +4274,44 @@ function buildLotScreens(){
     var s = x[0], av = x[2], w = document.getElementById('perfil-' + x[1]);
     var lista = '<div class="card"><div class="title-band">Lotações — municípios <span class="tag">RF008 · RF010 · RF024</span></div><div class="body">'
       + '<div class="note">A lotação é definida e efetivada no SILS. Escolha um município para ver as vagas, <b>lotar um servidor</b> na vaga e emitir o comprovante. Os dados da lotação e o comprovante seguem automaticamente ao Sistema Admissional. Gerente e Analista podem registrar e consultar.</div>'
-      + '<div id="lotMuns'+s+'"></div></div></div>';
+      + '<div id="lotTabs'+s+'" style="display:flex;gap:8px;margin-bottom:12px;"></div><div id="lotRef'+s+'"></div><div id="lotMuns'+s+'"></div></div></div>';
     var det = '<div class="card"><div class="title-band"><span id="lotMunTitulo'+s+'">Lotações</span> <span class="tag">RF008 · RF010</span></div><div class="body">'
-      + '<div id="lotMunResumo'+s+'" style="display:flex;gap:12px;margin-bottom:14px;"></div>'
+      + '<div id="lotRefD'+s+'"></div><div id="lotMunResumo'+s+'" style="display:flex;gap:12px;margin-bottom:14px;"></div>'
       + '<div class="lot-filtros"><select id="lotFiltro'+s+'" onchange="renderLotMun()"><option value="">Todas as vagas</option><option value="disp">Disponíveis</option><option value="lot">Lotadas</option></select><input id="lotBusca'+s+'" placeholder="Buscar por escola, disciplina ou servidor" oninput="renderLotMun()"></div>'
-      + '<table><thead><tr><th>Escola</th><th>Disciplina</th><th>CH</th><th>Tipo</th><th>Situação</th><th>Servidor lotado</th><th>Envio ao Admissional</th><th></th></tr></thead><tbody id="lotMunBody'+s+'"></tbody></table>'
+      + '<table><thead><tr><th>Escola</th><th>Disciplina</th><th>CH</th><th>Situação</th><th>Servidor lotado</th><th>Envio ao Admissional</th><th></th></tr></thead><tbody id="lotMunBody'+s+'"></tbody></table>'
       + '<div style="margin-top:16px;"><button class="btn btn-outline" onclick="go(\'LT'+s+'\')">← Voltar aos municípios</button></div></div></div>';
     w.insertAdjacentHTML('beforeend', '<div class="screen" id="scr-LT'+s+'">'+lotChrome(av,'<b>Lotações</b>',lista)+'</div><div class="screen" id="scr-LM'+s+'">'+lotChrome(av,'Lotações &nbsp;›&nbsp; <b id="lotCrumb'+s+'">Município</b>',det)+'</div>');
   });
 }
+function setLotTipo(t){ lotTipo = t; renderLotacoes(); }
+function lotRef(){
+  var t = lotTipo === 'Regular' ? 'regular' : 'indigena';
+  var cs = (typeof ciclosHistorico !== 'undefined' ? ciclosHistorico : []).filter(function(c){ return c.tipo === t; }).sort(function(p,q){ return q.id - p.id; });
+  var c = cs.find(function(x){ return x.status === 'fechado'; }) || cs[0];
+  if (!c) return '<div class="note warn">Ainda não há ciclo do Tipo <b>'+lotTipo+'</b>. As vagas aparecem aqui depois que um ciclo desse tipo for fechado.</div>';
+  return '<div class="note">As vagas acompanham a base e o último ciclo do Tipo <b>'+lotTipo+'</b>: <b>'+c.base+'</b> · ciclo #'+c.id+' ('+c.status+(c.fechamento ? ' em '+c.fechamento : '')+'). Regular e Indígena são lotados separadamente.</div>';
+}
 function renderLotacoes(){
   var s = lotSfx(), box = document.getElementById('lotMuns'+s);
   if (!box) return;
-  box.innerHTML = MUNS_LOT.map(function(m){
-    var v = vagasLot.filter(function(x){ return x.mun===m; }), l = v.filter(function(x){ return x.lot; }).length;
+  document.getElementById('lotTabs'+s).innerHTML = ['Regular','Indígena'].map(function(t){
+    return '<button class="btn '+(t===lotTipo?'btn-navy':'btn-outline')+'" onclick="setLotTipo(\''+t+'\')">'+t+'</button>';
+  }).join('');
+  document.getElementById('lotRef'+s).innerHTML = lotRef();
+  var duais = vagasLot.filter(function(x){ return x.tipo === lotTipo; });
+  var muns = duais.map(function(x){ return x.mun; }).filter(function(m,i,arr){ return arr.indexOf(m) === i; });
+  box.innerHTML = muns.map(function(m){
+    var v = duais.filter(function(x){ return x.mun===m; }), l = v.filter(function(x){ return x.lot; }).length;
     return '<div class="muni-row" style="margin-bottom:10px;"><div><div class="name">'+m+'</div><div class="meta">'+v.length+' vagas · '+l+' lotadas · '+(v.length-l)+' disponíveis</div></div><button class="btn btn-navy" onclick="abrirMunLot(\''+m+'\')">Abrir</button></div>';
   }).join('');
 }
 function abrirMunLot(m){ lotMunAtual = m; go('LM'+lotSfx()); }
 function renderLotMun(){
   var s = lotSfx(), m = lotMunAtual; if (!m) return;
-  document.getElementById('lotMunTitulo'+s).textContent = 'Lotações — ' + m;
+  document.getElementById('lotMunTitulo'+s).textContent = 'Lotações — ' + m + ' (' + lotTipo + ')';
   document.getElementById('lotCrumb'+s).textContent = m;
-  var todas = vagasLot.filter(function(x){ return x.mun===m; });
+  var todas = vagasLot.filter(function(x){ return x.mun===m && x.tipo===lotTipo; });
+  document.getElementById('lotRefD'+s).innerHTML = lotRef();
   var nl = todas.filter(function(x){ return x.lot; }).length;
   var kpi = function(n,l,c){ return '<div style="flex:1;background:#fff;border:1.5px solid var(--gray-200);border-radius:10px;padding:10px 16px;"><div style="font-size:22px;font-weight:700;color:'+c+';">'+n+'</div><div style="font-size:12px;color:var(--muted);">'+l+'</div></div>'; };
   document.getElementById('lotMunResumo'+s).innerHTML = kpi(todas.length,'Vagas do município','var(--navy-700)') + kpi(nl,'Lotadas','var(--green-dark)') + kpi(todas.length-nl,'Disponíveis','#8A6100');
@@ -4301,12 +4320,12 @@ function renderLotMun(){
     return (!f || (f==='lot') === !!x.lot) && (!q || (x.esc+x.disc+(x.lot?x.lot.servidor:'')).toLowerCase().includes(q));
   });
   document.getElementById('lotMunBody'+s).innerHTML = rows.length ? rows.map(function(x){
-    return '<tr><td>'+x.esc+'</td><td>'+x.disc+'</td><td>'+x.ch+'</td><td>'+x.tipo+'</td>'
+    return '<tr><td>'+x.esc+'</td><td>'+x.disc+'</td><td>'+x.ch+'</td>'
       + '<td><span class="badge '+(x.lot?'green':'gray')+'">'+(x.lot?'Lotada':'Disponível')+'</span></td>'
       + '<td>'+(x.lot ? x.lot.servidor+'<div style="font-size:11.5px;color:var(--muted);">'+x.lot.cpf+'</div>' : '—')+'</td>'
       + '<td>'+(x.lot ? '<span class="badge '+(x.lot.envio==='Enviado'?'green':'yellow')+'">'+x.lot.envio+'</span>' : '—')+'</td>'
       + '<td>'+(x.lot ? '<button class="btn btn-outline" style="padding:6px 12px;font-size:12px;" onclick="verComprovante('+x.id+')">Comprovante</button>' : '<button class="btn btn-navy" style="padding:6px 12px;font-size:12px;" onclick="abrirLotarModal('+x.id+')">Lotar servidor</button>')+'</td></tr>';
-  }).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma vaga encontrada.</td></tr>';
+  }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma vaga encontrada.</td></tr>';
 }
 function abrirLotarModal(id){
   var x = vagasLot.find(function(v){ return v.id===id; }); if (!x) return;
@@ -4339,7 +4358,7 @@ function verComprovante(id, novo){
   box.style.width = '';
   box.innerHTML = (novo ? '<div class="note" style="margin-bottom:12px;">✓ Lotação registrada. Dados e comprovante enviados automaticamente ao Sistema Admissional.</div>' : '')
     + '<div class="comp-doc"><div class="comp-head"><div class="org">GOVERNO DO ESTADO DO AMAZONAS · SEDUC-AM · GELOT</div><h3>Comprovante de Lotação</h3><div class="num">Nº '+l.n+' · emitido em '+l.data+'</div></div><table class="comp-tbl">'
-    + '<tr><td>Servidor</td><td>'+l.servidor+'</td></tr><tr><td>CPF</td><td>'+l.cpf+'</td></tr><tr><td>Município</td><td>'+x.mun+'</td></tr><tr><td>Escola</td><td>'+x.esc+'</td></tr><tr><td>Disciplina</td><td>'+x.disc+'</td></tr><tr><td>Carga horária</td><td>'+x.ch+'</td></tr><tr><td>Data da lotação</td><td>'+l.data+'</td></tr><tr><td>Registrado por</td><td>'+l.por+' · GELOT</td></tr>'
+    + '<tr><td>Servidor</td><td>'+l.servidor+'</td></tr><tr><td>CPF</td><td>'+l.cpf+'</td></tr><tr><td>Tipo</td><td>'+x.tipo+'</td></tr><tr><td>Município</td><td>'+x.mun+'</td></tr><tr><td>Escola</td><td>'+x.esc+'</td></tr><tr><td>Disciplina</td><td>'+x.disc+'</td></tr><tr><td>Carga horária</td><td>'+x.ch+'</td></tr><tr><td>Data da lotação</td><td>'+l.data+'</td></tr><tr><td>Registrado por</td><td>'+l.por+' · GELOT</td></tr>'
     + (l.anexo ? '<tr><td>Anexo</td><td>'+l.anexo+'</td></tr>' : '')
     + '<tr><td>Envio ao Admissional</td><td>'+l.envio+'</td></tr></table><div class="comp-foot">Documento gerado pelo SACV — Sistema de Automação de Cargas Vagas</div></div>'
     + '<div class="actions" style="margin-top:16px;"><button class="btn btn-outline" onclick="closeModal()">Fechar</button><button class="btn btn-navy" onclick="window.print()">Imprimir</button></div>';
