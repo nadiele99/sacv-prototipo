@@ -4439,39 +4439,52 @@ const VAGAS_NU = [
   {mun:'São Gabriel da Cachoeira', esc:'E.E. Rio Negro', disc:'Matemática', ch:'20h', tipo:'Indígena', info:'07/12/2026'}
 ];
 const VAGAS_TOTAL = 31, VAGAS_UTIL = 25;
+const VAGAS_TOT = {'Regular':{total:22, util:18}, 'Indígena':{total:9, util:7}};
 function buildVagasNuScreens(){
   [['a','analista','A'],['g','gerente','J']].forEach(([s,wrap,av]) => {
     const w = document.getElementById('perfil-' + wrap);
     const muns = [...new Set(VAGAS_NU.map(v => v.mun))];
     const html = '<div class="shell"><div class="sidebar"><div class="avatar">'+av+'</div><div class="sidebar-steps-label">Etapas</div><div class="sidebar-steps"></div></div><div class="main"><div class="topnav"><div class="brand"><div class="dot"></div>SEDUC · GELOT</div><div class="help">Ajuda</div></div><div class="breadcrumb">⌂ Início &nbsp;›&nbsp; <b>Vagas não utilizadas</b></div><div class="content"><div class="card"><div class="title-band">Vagas não utilizadas <span class="tag">RF025 · RF026</span></div><div class="body">'
     + '<div class="note">Depois que o Sistema Admissional efetiva a nomeação, ele informa ao SACV quais vagas foram <b>utilizadas</b>. O SACV atualiza a situação e mostra aqui a relação das vagas que <b>não foram utilizadas</b>. Gerente e Analista podem consultar.</div>'
+    + '<div id="vnTabs'+s+'" style="margin-bottom:12px;"></div><div id="vnRef'+s+'"></div>'
     + '<div id="vnKpi'+s+'" style="display:flex;gap:12px;margin-bottom:16px;"></div>'
-    + '<div class="lot-filtros"><input id="vnBusca'+s+'" placeholder="Buscar por escola ou disciplina" oninput="renderVagasNu()"><select id="vnMun'+s+'" onchange="renderVagasNu()"><option value="">Município: todos</option>'+muns.map(m=>'<option>'+m+'</option>').join('')+'</select><select id="vnTipo'+s+'" onchange="renderVagasNu()"><option value="">Tipo: todos</option><option>Regular</option><option>Indígena</option></select><span style="flex:1"></span><button class="btn btn-navy" onclick="vnBaixar()">⬇ Baixar relatório PDF (todas as não utilizadas)</button></div>'
-    + '<table><thead><tr><th>Município</th><th>Escola</th><th>Disciplina</th><th>CH</th><th>Tipo</th><th>Situação</th><th>Informado pelo Admissional em</th></tr></thead><tbody id="vnBody'+s+'"></tbody></table>'
+    + '<div class="lot-filtros"><input id="vnBusca'+s+'" placeholder="Buscar por escola ou disciplina" oninput="renderVagasNu()"><select id="vnMun'+s+'" onchange="renderVagasNu()"><option value="">Município: todos</option>'+muns.map(m=>'<option>'+m+'</option>').join('')+'</select><span style="flex:1"></span><button class="btn btn-navy" onclick="vnBaixar()">⬇ Baixar relatório PDF (todas as não utilizadas)</button></div>'
+    + '<table><thead><tr><th>Município</th><th>Escola</th><th>Disciplina</th><th>CH</th><th>Situação</th><th>Informado pelo Admissional em</th></tr></thead><tbody id="vnBody'+s+'"></tbody></table>'
     + '</div></div></div><div class="footer"><div class="grad"></div><div class="in"><div class="brandline">SEDUC AM · GELOT</div><div>Manaus – AM</div></div><div class="bottom">SEDUC AM | Protótipo de fluxo — 2026</div></div></div></div>';
     w.insertAdjacentHTML('beforeend', '<div class="screen" id="scr-VN'+s+'">'+html+'</div>');
   });
 }
+function setVnTipo(t){ lotTipo = t; renderVagasNu(); }
 function renderVagasNu(){
-  const s = perfil === 'gerente' ? 'g' : 'a';
-  const g = i => (document.getElementById(i+s)||{value:''}).value;
-  const q = g('vnBusca').toLowerCase(), m = g('vnMun'), t = g('vnTipo');
-  const rows = VAGAS_NU.filter(v => (!q || (v.esc+v.disc).toLowerCase().includes(q)) && (!m || v.mun===m) && (!t || v.tipo===t));
-  const kpi = (n,l,c) => '<div style="flex:1;background:#fff;border:1.5px solid var(--gray-200);border-radius:10px;padding:12px 16px;"><div style="font-size:24px;font-weight:700;color:'+c+';">'+n+'</div><div style="font-size:12px;color:var(--muted);">'+l+'</div></div>';
-  document.getElementById('vnKpi'+s).innerHTML = kpi(VAGAS_TOTAL,'Vagas disponibilizadas','var(--navy-700)') + kpi(VAGAS_UTIL,'Utilizadas (informadas pelo Admissional)','var(--green-dark)') + kpi(VAGAS_NU.length,'Não utilizadas','#8A6100');
-  document.getElementById('vnBody'+s).innerHTML = rows.length ? rows.map(v => '<tr><td>'+v.mun+'</td><td>'+v.esc+'</td><td>'+v.disc+'</td><td>'+v.ch+'</td><td>'+v.tipo+'</td><td><span class="badge yellow">Não utilizada</span></td><td>'+v.info+'</td></tr>').join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma vaga encontrada.</td></tr>';
+  var s = perfil === 'gerente' ? 'g' : 'a';
+  var g = function(i){ return (document.getElementById(i+s)||{value:''}).value; };
+  var cont = function(t){ return VAGAS_NU.filter(function(v){ return v.tipo === t; }).length; };
+  document.getElementById('vnTabs'+s).innerHTML = '<div class="steps-tab" style="max-width:380px;">' + ['Regular','Indígena'].map(function(t){
+    return '<span class="'+(t===lotTipo?'active':'')+'" onclick="setVnTipo(\''+t+'\')">Tipo '+t+' ('+cont(t)+')</span>';
+  }).join('') + '</div>';
+  document.getElementById('vnRef'+s).innerHTML = lotRef();
+  var doTipo = VAGAS_NU.filter(function(v){ return v.tipo === lotTipo; });
+  var selM = document.getElementById('vnMun'+s), mAtual = selM.value;
+  var muns = doTipo.map(function(v){ return v.mun; }).filter(function(m,i,arr){ return arr.indexOf(m) === i; });
+  selM.innerHTML = '<option value="">Município: todos</option>' + muns.map(function(m){ return '<option'+(m===mAtual?' selected':'')+'>'+m+'</option>'; }).join('');
+  var q = g('vnBusca').toLowerCase(), m = selM.value;
+  var rows = doTipo.filter(function(v){ return (!q || (v.esc+v.disc).toLowerCase().includes(q)) && (!m || v.mun===m); });
+  var T = VAGAS_TOT[lotTipo];
+  var kpi = function(n,l,c){ return '<div style="flex:1;background:#fff;border:1.5px solid var(--gray-200);border-radius:10px;padding:12px 16px;"><div style="font-size:24px;font-weight:700;color:'+c+';">'+n+'</div><div style="font-size:12px;color:var(--muted);">'+l+'</div></div>'; };
+  document.getElementById('vnKpi'+s).innerHTML = kpi(T.total,'Vagas disponibilizadas (Tipo '+lotTipo+')','var(--navy-700)') + kpi(T.util,'Utilizadas (informadas pelo Admissional)','var(--green-dark)') + kpi(doTipo.length,'Não utilizadas','#8A6100');
+  document.getElementById('vnBody'+s).innerHTML = rows.length ? rows.map(function(v){ return '<tr><td>'+v.mun+'</td><td>'+v.esc+'</td><td>'+v.disc+'</td><td>'+v.ch+'</td><td><span class="badge yellow">Não utilizada</span></td><td>'+v.info+'</td></tr>'; }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma vaga encontrada.</td></tr>';
 }
-
 function vnPdf(){
-  var reg = VAGAS_NU.filter(function(v){ return v.tipo === 'Regular'; }).length;
+  var tmp = document.createElement('div'); tmp.innerHTML = lotRef();
+  var doTipo = VAGAS_NU.filter(function(v){ return v.tipo === lotTipo; }), T = VAGAS_TOT[lotTipo];
   return pdfRelatorio({
-    titulo: 'Relatório de vagas não utilizadas', ref: '',
-    totais: [['Vagas disponibilizadas', VAGAS_TOTAL], ['Utilizadas', VAGAS_UTIL], ['Não utilizadas', VAGAS_NU.length], ['Não utilizadas Regular', reg], ['Não utilizadas Indígena', VAGAS_NU.length - reg]],
-    head: ['Município','Escola','Disciplina','CH','Tipo','Situação','Informado pelo Admissional em'],
-    rows: VAGAS_NU.map(function(v){ return [v.mun, v.esc, v.disc, v.ch, v.tipo, 'Não utilizada', v.info]; })
+    titulo: 'Relatório de vagas não utilizadas — Tipo ' + lotTipo, ref: tmp.textContent,
+    totais: [['Vagas disponibilizadas', T.total], ['Utilizadas', T.util], ['Não utilizadas', doTipo.length]],
+    head: ['Município','Escola','Disciplina','CH','Situação','Informado pelo Admissional em'],
+    rows: doTipo.map(function(v){ return [v.mun, v.esc, v.disc, v.ch, 'Não utilizada', v.info]; })
   });
 }
-function vnBaixar(){ vnPdf().then(function(doc){ doc.save('vagas_nao_utilizadas.pdf'); }).catch(function(e){ alert(e.message); }); }
+function vnBaixar(){ vnPdf().then(function(doc){ doc.save('vagas_nao_utilizadas_' + (lotTipo === 'Regular' ? 'regular' : 'indigena') + '.pdf'); }).catch(function(e){ alert(e.message); }); }
 buildVagasNuScreens();
 </script>
 </body>
