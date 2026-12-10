@@ -4277,7 +4277,7 @@ function buildLotScreens(){
       + '<div id="lotTabs'+s+'" style="margin-bottom:12px;"></div><div id="lotRef'+s+'"></div><div id="lotKpi'+s+'"></div><div id="lotMuns'+s+'"></div></div></div>';
     var det = '<div class="card"><div class="title-band"><span id="lotMunTitulo'+s+'">Lotações</span> <span class="tag">RF008 · RF010</span></div><div class="body">'
       + '<div id="lotRefD'+s+'"></div><div id="lotMunResumo'+s+'" style="display:flex;gap:12px;margin-bottom:14px;"></div>'
-      + '<div class="lot-filtros"><select id="lotFiltro'+s+'" onchange="renderLotMun()"><option value="">Todas as vagas</option><option value="disp">Disponíveis</option><option value="lot">Lotadas</option></select><input id="lotBusca'+s+'" placeholder="Buscar por escola, disciplina ou servidor" oninput="renderLotMun()"><span style="flex:1"></span><button class="btn btn-navy" onclick="lotBaixar(\'mun\')">⬇ Baixar relatório (preenchidas e disponíveis)</button></div>'
+      + '<div class="lot-filtros"><select id="lotFiltro'+s+'" onchange="renderLotMun()"><option value="">Todas as vagas</option><option value="disp">Disponíveis</option><option value="lot">Lotadas</option></select><input id="lotBusca'+s+'" placeholder="Buscar por escola, disciplina ou servidor" oninput="renderLotMun()"><span style="flex:1"></span><button class="btn btn-navy" onclick="lotBaixar(\'mun\')">⬇ Baixar relatório PDF (preenchidas e disponíveis)</button></div>'
       + '<table><thead><tr><th>Escola</th><th>Disciplina</th><th>CH</th><th>Situação</th><th>Servidor lotado</th><th>Envio ao Admissional</th><th></th></tr></thead><tbody id="lotMunBody'+s+'"></tbody></table>'
       + '<div style="margin-top:16px;"><button class="btn btn-outline" onclick="go(\'LT'+s+'\')">← Voltar aos municípios</button></div></div></div>';
     w.insertAdjacentHTML('beforeend', '<div class="screen" id="scr-LT'+s+'">'+lotChrome(av,'<b>Lotações</b>',lista)+'</div><div class="screen" id="scr-LM'+s+'">'+lotChrome(av,'Lotações &nbsp;›&nbsp; <b id="lotCrumb'+s+'">Município</b>',det)+'</div>');
@@ -4301,7 +4301,7 @@ function renderLotacoes(){
   document.getElementById('lotRef'+s).innerHTML = lotRef();
   var dv = vagasLot.filter(function(x){ return x.tipo === lotTipo; }), pr = dv.filter(function(x){ return x.lot; }).length;
   var kp = function(n,l,c){ return '<div style="flex:1;background:#fff;border:1.5px solid var(--gray-200);border-radius:10px;padding:10px 16px;"><div style="font-size:22px;font-weight:700;color:'+c+';">'+n+'</div><div style="font-size:12px;color:var(--muted);">'+l+'</div></div>'; };
-  document.getElementById('lotKpi'+s).innerHTML = '<div style="display:flex;gap:12px;align-items:stretch;margin-bottom:16px;">' + kp(dv.length,'Vagas do Tipo '+lotTipo,'var(--navy-700)') + kp(pr,'Preenchidas (lotadas)','var(--green-dark)') + kp(dv.length-pr,'Disponíveis para lotação','#8A6100') + '<button class="btn btn-navy" style="align-self:center;" onclick="lotBaixar(\'geral\')">⬇ Baixar relatório (preenchidas)</button></div>';
+  document.getElementById('lotKpi'+s).innerHTML = '<div style="display:flex;gap:12px;align-items:stretch;margin-bottom:16px;">' + kp(dv.length,'Vagas do Tipo '+lotTipo,'var(--navy-700)') + kp(pr,'Preenchidas (lotadas)','var(--green-dark)') + kp(dv.length-pr,'Disponíveis para lotação','#8A6100') + '</div><div style="display:flex;justify-content:flex-end;margin:-4px 0 16px;"><button class="btn btn-navy" onclick="lotBaixar(\'geral\')">⬇ Baixar relatório PDF (preenchidas)</button></div>';
   var duais = vagasLot.filter(function(x){ return x.tipo === lotTipo; });
   var muns = duais.map(function(x){ return x.mun; }).filter(function(m,i,arr){ return arr.indexOf(m) === i; });
   box.innerHTML = muns.map(function(m){
@@ -4310,33 +4310,63 @@ function renderLotacoes(){
   }).join('');
 }
 
-function lotCsv(escopo){
-  var q = function(v){ return '"' + String(v == null ? '' : v).replace(/"/g,'""') + '"'; };
+function pdfLib(){
+  return new Promise(function(res, rej){
+    var carrega = function(src, ok){ var t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = function(){ rej(new Error('Não foi possível carregar a biblioteca de PDF.')); }; document.head.appendChild(t); };
+    if (window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API.autoTable) return res();
+    carrega('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', function(){
+      carrega('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js', res);
+    });
+  });
+}
+function pdfRelatorio(d){
+  return pdfLib().then(function(){
+    var doc = new window.jspdf.jsPDF({orientation:'landscape', unit:'mm', format:'a4'});
+    var W = doc.internal.pageSize.getWidth();
+    doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.setTextColor(22,40,79);
+    doc.text('SEDUC-AM · GELOT · SACV', 14, 14);
+    doc.setFontSize(13); doc.setTextColor(26,29,38); doc.text(d.titulo, 14, 22);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(107,114,128);
+    doc.text('Gerado em ' + new Date().toLocaleDateString('pt-BR'), 14, 28);
+    var y = 33;
+    if (d.ref){ var ln = doc.splitTextToSize(d.ref, W - 28); doc.text(ln, 14, y); y += ln.length * 4 + 2; }
+    var bw = (W - 28 - (d.totais.length - 1) * 4) / d.totais.length;
+    d.totais.forEach(function(t, i){
+      var x = 14 + i * (bw + 4);
+      doc.setDrawColor(201,204,214); doc.setFillColor(244,247,252); doc.roundedRect(x, y, bw, 14, 2, 2, 'FD');
+      doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.setTextColor(22,40,79); doc.text(String(t[1]), x + 4, y + 7);
+      doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(107,114,128); doc.text(t[0], x + 4, y + 12);
+    });
+    doc.autoTable({
+      startY: y + 20, head: [d.head], body: d.rows,
+      styles: {fontSize: 8, cellPadding: 1.8}, headStyles: {fillColor: [22,40,79], textColor: 255},
+      alternateRowStyles: {fillColor: [244,247,252]}, margin: {left: 14, right: 14, bottom: 14},
+      didDrawPage: function(){
+        var n = doc.internal.getNumberOfPages();
+        doc.setFontSize(8); doc.setTextColor(107,114,128);
+        doc.text('SACV — Sistema de Automação de Cargas Vagas · página ' + n, 14, doc.internal.pageSize.getHeight() - 7);
+      }
+    });
+    return doc;
+  });
+}
+function lotDados(escopo){
   var tmp = document.createElement('div'); tmp.innerHTML = lotRef();
-  var ref = tmp.textContent;
   var base = vagasLot.filter(function(x){ return x.tipo === lotTipo && (escopo === 'geral' || x.mun === lotMunAtual); });
   var pr = base.filter(function(x){ return x.lot; }), dp = base.filter(function(x){ return !x.lot; });
   var vagas = escopo === 'geral' ? pr : pr.concat(dp);
-  var titulo = escopo === 'geral' ? 'Relatório de lotações — vagas preenchidas — Tipo ' + lotTipo : 'Relatório de lotações — ' + lotMunAtual + ' — Tipo ' + lotTipo;
-  var L = [];
-  L.push(q(titulo));
-  L.push(q('Gerado em ' + new Date().toLocaleDateString('pt-BR') + ' · SACV — SEDUC-AM / GELOT'));
-  L.push(q(ref));
-  L.push([q('Total de vagas'), base.length, q('Preenchidas'), pr.length, q('Disponíveis'), dp.length].join(';'));
-  L.push('');
-  L.push(['Tipo','Município','Escola','Disciplina','Carga horária','Situação','Servidor','CPF','Data da lotação','Nº do comprovante','Registrado por','Envio ao Admissional','Anexo'].map(q).join(';'));
-  vagas.forEach(function(x){
-    var l = x.lot;
-    L.push([x.tipo,x.mun,x.esc,x.disc,x.ch, l ? 'Preenchida' : 'Disponível', l?l.servidor:'', l?l.cpf:'', l?l.data:'', l?l.n:'', l?l.por:'', l?l.envio:'', l?l.anexo:''].map(q).join(';'));
-  });
-  return '\ufeff' + L.join('\r\n');
+  return {
+    titulo: escopo === 'geral' ? 'Relatório de lotações — vagas preenchidas — Tipo ' + lotTipo : 'Relatório de lotações — ' + lotMunAtual + ' — Tipo ' + lotTipo,
+    ref: tmp.textContent,
+    totais: [['Total de vagas', base.length], ['Preenchidas', pr.length], ['Disponíveis', dp.length]],
+    head: ['Município','Escola','Disciplina','CH','Situação','Servidor','CPF','Data','Comprovante','Registrado por','Envio'],
+    rows: vagas.map(function(x){ var l = x.lot; return [x.mun, x.esc, x.disc, x.ch, l ? 'Preenchida' : 'Disponível', l?l.servidor:'—', l?l.cpf:'—', l?l.data:'—', l?l.n:'—', l?l.por:'—', l?l.envio:'—']; })
+  };
 }
+function lotPdf(escopo){ return pdfRelatorio(lotDados(escopo)); }
 function lotBaixar(escopo){
-  var nome = 'lotacoes_' + (escopo === 'geral' ? 'preenchidas' : lotMunAtual.toLowerCase().normalize('NFD').split('').filter(function(c){ return c < '\u0300' || c > '\u036f'; }).join('').split(' ').join('_')) + '_' + (lotTipo === 'Regular' ? 'regular' : 'indigena') + '.csv';
-  var blob = new Blob([lotCsv(escopo)], {type:'text/csv;charset=utf-8'});
-  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  var nome = 'lotacoes_' + (escopo === 'geral' ? 'preenchidas' : lotMunAtual.toLowerCase().normalize('NFD').split('').filter(function(c){ return c < '\u0300' || c > '\u036f'; }).join('').split(' ').join('_')) + '_' + (lotTipo === 'Regular' ? 'regular' : 'indigena') + '.pdf';
+  lotPdf(escopo).then(function(doc){ doc.save(nome); }).catch(function(e){ alert(e.message); });
 }
 function abrirMunLot(m){ lotMunAtual = m; go('LM'+lotSfx()); }
 function renderLotMun(){
@@ -4416,7 +4446,7 @@ function buildVagasNuScreens(){
     const html = '<div class="shell"><div class="sidebar"><div class="avatar">'+av+'</div><div class="sidebar-steps-label">Etapas</div><div class="sidebar-steps"></div></div><div class="main"><div class="topnav"><div class="brand"><div class="dot"></div>SEDUC · GELOT</div><div class="help">Ajuda</div></div><div class="breadcrumb">⌂ Início &nbsp;›&nbsp; <b>Vagas não utilizadas</b></div><div class="content"><div class="card"><div class="title-band">Vagas não utilizadas <span class="tag">RF025 · RF026</span></div><div class="body">'
     + '<div class="note">Depois que o Sistema Admissional efetiva a nomeação, ele informa ao SACV quais vagas foram <b>utilizadas</b>. O SACV atualiza a situação e mostra aqui a relação das vagas que <b>não foram utilizadas</b>. Gerente e Analista podem consultar.</div>'
     + '<div id="vnKpi'+s+'" style="display:flex;gap:12px;margin-bottom:16px;"></div>'
-    + '<div class="lot-filtros"><input id="vnBusca'+s+'" placeholder="Buscar por escola ou disciplina" oninput="renderVagasNu()"><select id="vnMun'+s+'" onchange="renderVagasNu()"><option value="">Município: todos</option>'+muns.map(m=>'<option>'+m+'</option>').join('')+'</select><select id="vnTipo'+s+'" onchange="renderVagasNu()"><option value="">Tipo: todos</option><option>Regular</option><option>Indígena</option></select><span style="flex:1"></span><button class="btn btn-navy" onclick="vnBaixar()">⬇ Baixar relatório (todas as não utilizadas)</button></div>'
+    + '<div class="lot-filtros"><input id="vnBusca'+s+'" placeholder="Buscar por escola ou disciplina" oninput="renderVagasNu()"><select id="vnMun'+s+'" onchange="renderVagasNu()"><option value="">Município: todos</option>'+muns.map(m=>'<option>'+m+'</option>').join('')+'</select><select id="vnTipo'+s+'" onchange="renderVagasNu()"><option value="">Tipo: todos</option><option>Regular</option><option>Indígena</option></select><span style="flex:1"></span><button class="btn btn-navy" onclick="vnBaixar()">⬇ Baixar relatório PDF (todas as não utilizadas)</button></div>'
     + '<table><thead><tr><th>Município</th><th>Escola</th><th>Disciplina</th><th>CH</th><th>Tipo</th><th>Situação</th><th>Informado pelo Admissional em</th></tr></thead><tbody id="vnBody'+s+'"></tbody></table>'
     + '</div></div></div><div class="footer"><div class="grad"></div><div class="in"><div class="brandline">SEDUC AM · GELOT</div><div>Manaus – AM</div></div><div class="bottom">SEDUC AM | Protótipo de fluxo — 2026</div></div></div></div>';
     w.insertAdjacentHTML('beforeend', '<div class="screen" id="scr-VN'+s+'">'+html+'</div>');
@@ -4432,21 +4462,16 @@ function renderVagasNu(){
   document.getElementById('vnBody'+s).innerHTML = rows.length ? rows.map(v => '<tr><td>'+v.mun+'</td><td>'+v.esc+'</td><td>'+v.disc+'</td><td>'+v.ch+'</td><td>'+v.tipo+'</td><td><span class="badge yellow">Não utilizada</span></td><td>'+v.info+'</td></tr>').join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma vaga encontrada.</td></tr>';
 }
 
-function vnBaixar(){
-  var q = function(v){ return '"' + String(v == null ? '' : v).replace(/"/g,'""') + '"'; };
-  var reg = VAGAS_NU.filter(function(v){ return v.tipo === 'Regular'; }).length, ind = VAGAS_NU.length - reg;
-  var L = [];
-  L.push(q('Relatório de vagas não utilizadas'));
-  L.push(q('Gerado em ' + new Date().toLocaleDateString('pt-BR') + ' · SACV — SEDUC-AM / GELOT'));
-  L.push([q('Vagas disponibilizadas'), VAGAS_TOTAL, q('Utilizadas'), VAGAS_UTIL, q('Não utilizadas'), VAGAS_NU.length, q('Não utilizadas Regular'), reg, q('Não utilizadas Indígena'), ind].join(';'));
-  L.push('');
-  L.push(['Município','Escola','Disciplina','Carga horária','Tipo','Situação','Informado pelo Admissional em'].map(q).join(';'));
-  VAGAS_NU.forEach(function(v){ L.push([v.mun,v.esc,v.disc,v.ch,v.tipo,'Não utilizada',v.info].map(q).join(';')); });
-  var blob = new Blob(['\ufeff' + L.join('\r\n')], {type:'text/csv;charset=utf-8'});
-  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'vagas_nao_utilizadas.csv';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+function vnPdf(){
+  var reg = VAGAS_NU.filter(function(v){ return v.tipo === 'Regular'; }).length;
+  return pdfRelatorio({
+    titulo: 'Relatório de vagas não utilizadas', ref: '',
+    totais: [['Vagas disponibilizadas', VAGAS_TOTAL], ['Utilizadas', VAGAS_UTIL], ['Não utilizadas', VAGAS_NU.length], ['Não utilizadas Regular', reg], ['Não utilizadas Indígena', VAGAS_NU.length - reg]],
+    head: ['Município','Escola','Disciplina','CH','Tipo','Situação','Informado pelo Admissional em'],
+    rows: VAGAS_NU.map(function(v){ return [v.mun, v.esc, v.disc, v.ch, v.tipo, 'Não utilizada', v.info]; })
+  });
 }
+function vnBaixar(){ vnPdf().then(function(doc){ doc.save('vagas_nao_utilizadas.pdf'); }).catch(function(e){ alert(e.message); }); }
 buildVagasNuScreens();
 </script>
 </body>
