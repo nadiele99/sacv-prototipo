@@ -4274,7 +4274,7 @@ function buildLotScreens(){
     var s = x[0], av = x[2], w = document.getElementById('perfil-' + x[1]);
     var lista = '<div class="card"><div class="title-band">Lotações — municípios <span class="tag">RF008 · RF010 · RF024</span></div><div class="body">'
       + '<div class="note">A lotação é definida e efetivada no SILS. Escolha um município para ver as vagas, <b>lotar um servidor</b> na vaga e emitir o comprovante. Os dados da lotação e o comprovante seguem automaticamente ao Sistema Admissional. Gerente e Analista podem registrar e consultar.</div>'
-      + '<div id="lotTabs'+s+'" style="display:flex;gap:8px;margin-bottom:12px;"></div><div id="lotRef'+s+'"></div><div id="lotMuns'+s+'"></div></div></div>';
+      + '<div id="lotTabs'+s+'" style="margin-bottom:12px;"></div><div id="lotRef'+s+'"></div><div id="lotMuns'+s+'"></div></div></div>';
     var det = '<div class="card"><div class="title-band"><span id="lotMunTitulo'+s+'">Lotações</span> <span class="tag">RF008 · RF010</span></div><div class="body">'
       + '<div id="lotRefD'+s+'"></div><div id="lotMunResumo'+s+'" style="display:flex;gap:12px;margin-bottom:14px;"></div>'
       + '<div class="lot-filtros"><select id="lotFiltro'+s+'" onchange="renderLotMun()"><option value="">Todas as vagas</option><option value="disp">Disponíveis</option><option value="lot">Lotadas</option></select><input id="lotBusca'+s+'" placeholder="Buscar por escola, disciplina ou servidor" oninput="renderLotMun()"></div>'
@@ -4294,9 +4294,10 @@ function lotRef(){
 function renderLotacoes(){
   var s = lotSfx(), box = document.getElementById('lotMuns'+s);
   if (!box) return;
-  document.getElementById('lotTabs'+s).innerHTML = ['Regular','Indígena'].map(function(t){
-    return '<button class="btn '+(t===lotTipo?'btn-navy':'btn-outline')+'" onclick="setLotTipo(\''+t+'\')">'+t+'</button>';
-  }).join('');
+  document.getElementById('lotTabs'+s).innerHTML = '<div class="steps-tab" style="max-width:380px;">' + ['Regular','Indígena'].map(function(t){
+    var n = vagasLot.filter(function(x){ return x.tipo === t; }).length;
+    return '<span class="'+(t===lotTipo?'active':'')+'" onclick="setLotTipo(\''+t+'\')">Tipo '+t+' ('+n+')</span>';
+  }).join('') + '</div>';
   document.getElementById('lotRef'+s).innerHTML = lotRef();
   var duais = vagasLot.filter(function(x){ return x.tipo === lotTipo; });
   var muns = duais.map(function(x){ return x.mun; }).filter(function(m,i,arr){ return arr.indexOf(m) === i; });
