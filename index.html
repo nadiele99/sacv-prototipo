@@ -1253,6 +1253,7 @@ const flows = {
     {id:'A3', label:'Análise/filtro'},
     {id:'A5', label:'Conclusão'},
     {id:'LTa', label:'Lotações'},
+    {id:'VNa', label:'Vagas não utilizadas'},
   ],
   gerente: [
     {id:'GB', label:'Base do SILS'},
@@ -1261,6 +1262,7 @@ const flows = {
     {id:'G1', label:'Painel Gerente'},
     {id:'G4', label:'Revisão e consolidado'},
     {id:'LTg', label:'Lotações'},
+    {id:'VNg', label:'Vagas não utilizadas'},
     {id:'GC', label:'Consolidado final'},
   ]
 };
@@ -1323,6 +1325,7 @@ function showScreen(){
   if (current === 'GC') renderConsolidadoFinal();
   if (current === 'G2') renderG2();
   if (current === 'LTa' || current === 'LTg') renderLotacoes();
+  if (current === 'VNa' || current === 'VNg') renderVagasNu();
 }
 
 const modals = {
@@ -4322,6 +4325,40 @@ function verComprovante(n, novo){
   document.getElementById('overlay').classList.add('show');
 }
 buildLotScreens();
+
+// ===== Vagas não utilizadas (RF025 situação das vagas · RF026 visualizar não utilizadas) =====
+const VAGAS_NU = [
+  {mun:'Manaus', esc:'E.E. Central', disc:'Matemática', ch:'40h', tipo:'Regular', info:'09/12/2026'},
+  {mun:'Manaus', esc:'E.E. Mayara', disc:'História', ch:'20h', tipo:'Regular', info:'09/12/2026'},
+  {mun:'Parintins', esc:'E.E. São José', disc:'Geografia', ch:'20h', tipo:'Regular', info:'08/12/2026'},
+  {mun:'Itacoatiara', esc:'E.E. Vitória Régia', disc:'Ciências', ch:'40h', tipo:'Regular', info:'08/12/2026'},
+  {mun:'São Gabriel da Cachoeira', esc:'E.E. Nova Aliança', disc:'Português', ch:'40h', tipo:'Indígena', info:'07/12/2026'},
+  {mun:'São Gabriel da Cachoeira', esc:'E.E. Rio Negro', disc:'Matemática', ch:'20h', tipo:'Indígena', info:'07/12/2026'}
+];
+const VAGAS_TOTAL = 31, VAGAS_UTIL = 25;
+function buildVagasNuScreens(){
+  [['a','analista','A'],['g','gerente','J']].forEach(([s,wrap,av]) => {
+    const w = document.getElementById('perfil-' + wrap);
+    const muns = [...new Set(VAGAS_NU.map(v => v.mun))];
+    const html = '<div class="shell"><div class="sidebar"><div class="avatar">'+av+'</div><div class="sidebar-steps-label">Etapas</div><div class="sidebar-steps"></div></div><div class="main"><div class="topnav"><div class="brand"><div class="dot"></div>SEDUC · GELOT</div><div class="help">Ajuda</div></div><div class="breadcrumb">⌂ Início &nbsp;›&nbsp; <b>Vagas não utilizadas</b></div><div class="content"><div class="card"><div class="title-band">Vagas não utilizadas <span class="tag">RF025 · RF026</span></div><div class="body">'
+    + '<div class="note">Depois que o Sistema Admissional efetiva a nomeação, ele informa ao SACV quais vagas foram <b>utilizadas</b>. O SACV atualiza a situação e mostra aqui a relação das vagas que <b>não foram utilizadas</b>. Gerente e Analista podem consultar.</div>'
+    + '<div id="vnKpi'+s+'" style="display:flex;gap:12px;margin-bottom:16px;"></div>'
+    + '<div class="lot-filtros"><input id="vnBusca'+s+'" placeholder="Buscar por escola ou disciplina" oninput="renderVagasNu()"><select id="vnMun'+s+'" onchange="renderVagasNu()"><option value="">Município: todos</option>'+muns.map(m=>'<option>'+m+'</option>').join('')+'</select><select id="vnTipo'+s+'" onchange="renderVagasNu()"><option value="">Tipo: todos</option><option>Regular</option><option>Indígena</option></select></div>'
+    + '<table><thead><tr><th>Município</th><th>Escola</th><th>Disciplina</th><th>CH</th><th>Tipo</th><th>Situação</th><th>Informado pelo Admissional em</th></tr></thead><tbody id="vnBody'+s+'"></tbody></table>'
+    + '</div></div></div><div class="footer"><div class="grad"></div><div class="in"><div class="brandline">SEDUC AM · GELOT</div><div>Manaus – AM</div></div><div class="bottom">SEDUC AM | Protótipo de fluxo — 2026</div></div></div></div>';
+    w.insertAdjacentHTML('beforeend', '<div class="screen" id="scr-VN'+s+'">'+html+'</div>');
+  });
+}
+function renderVagasNu(){
+  const s = perfil === 'gerente' ? 'g' : 'a';
+  const g = i => (document.getElementById(i+s)||{value:''}).value;
+  const q = g('vnBusca').toLowerCase(), m = g('vnMun'), t = g('vnTipo');
+  const rows = VAGAS_NU.filter(v => (!q || (v.esc+v.disc).toLowerCase().includes(q)) && (!m || v.mun===m) && (!t || v.tipo===t));
+  const kpi = (n,l,c) => '<div style="flex:1;background:#fff;border:1.5px solid var(--gray-200);border-radius:10px;padding:12px 16px;"><div style="font-size:24px;font-weight:700;color:'+c+';">'+n+'</div><div style="font-size:12px;color:var(--muted);">'+l+'</div></div>';
+  document.getElementById('vnKpi'+s).innerHTML = kpi(VAGAS_TOTAL,'Vagas disponibilizadas','var(--navy-700)') + kpi(VAGAS_UTIL,'Utilizadas (informadas pelo Admissional)','var(--green-dark)') + kpi(VAGAS_NU.length,'Não utilizadas','#8A6100');
+  document.getElementById('vnBody'+s).innerHTML = rows.length ? rows.map(v => '<tr><td>'+v.mun+'</td><td>'+v.esc+'</td><td>'+v.disc+'</td><td>'+v.ch+'</td><td>'+v.tipo+'</td><td><span class="badge yellow">Não utilizada</span></td><td>'+v.info+'</td></tr>').join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma vaga encontrada.</td></tr>';
+}
+buildVagasNuScreens();
 </script>
 </body>
 </html>
