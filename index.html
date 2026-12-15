@@ -4385,7 +4385,7 @@ function blocoLot(l, v){
   var it = l.itens.find(function(i){ return i.vagaId === v.id; });
   var canc = l.status === 'Cancelada';
   var b = 'padding:5px 10px;font-size:11.5px;';
-  var h = '<div style="padding:8px 0;border-bottom:1px dashed var(--gray-200);' + (canc ? 'opacity:.6;' : '') + '"><div><b' + (canc ? ' style="text-decoration:line-through;"' : '') + '>' + l.s.nome + '</b> · ' + it.horas + 'h <span class="badge ' + (l.envio === 'Enviado' ? 'green' : 'yellow') + '">Envio ao Admissional: ' + l.envio + '</span>' + (canc ? ' <span class="badge gray">Cancelada · ' + l.motivo + '</span>' : '') + '</div>'
+  var h = '<div style="padding:8px 0;border-bottom:1px dashed var(--gray-200);' + (canc ? 'opacity:.6;' : '') + '"><div><b' + (canc ? ' style="text-decoration:line-through;"' : '') + '>' + l.s.nome + '</b> · ' + it.horas + 'h' + (canc ? ' <span class="badge gray">Cancelada · ' + l.motivo + '</span>' : '') + '</div>'
     + '<div style="font-size:11.5px;color:var(--muted);">' + mascCpf(l.s.cpf) + ' · matrícula ' + matTxt(l.s) + ' · ' + l.n + '</div>'
     + (tagsLot(l, v) ? '<div style="margin-top:3px;">' + tagsLot(l, v) + '</div>' : '') + '<div style="margin-top:5px;display:flex;gap:6px;flex-wrap:wrap;">';
   if (!canc) h += '<button class="btn btn-outline" style="' + b + '" onclick="verComprovante(' + l.id + ')">Comprovante</button><button class="btn btn-outline" style="' + b + '" onclick="abrirCorrigir(' + l.id + ')">Corrigir</button><button class="btn btn-outline" style="' + b + '" onclick="abrirCancelar(' + l.id + ')">Cancelar lotação</button>';
@@ -4627,7 +4627,7 @@ function verComprovante(id, novo){
     + '<tr><td>Início e fim da lotação</td><td>' + fmtD(l.ini) + ' a ' + fmtD(l.fim) + '</td></tr>'
     + '<tr><td>Horas do contrato</td><td>' + l.contrato + 'h</td></tr><tr><td>Total da carga</td><td>' + totHoras(l) + 'h</td></tr>'
     + '<tr><td>Observação</td><td>' + (l.obs || '—') + '</td></tr>'
-    + '<tr><td>Registrado por</td><td>' + l.por + ' · GELOT</td></tr><tr><td>Envio ao Admissional</td><td>' + l.envio + '</td></tr></table>'
+    + '<tr><td>Registrado por</td><td>' + l.por + ' · GELOT</td></tr></table>'
     + '<table class="comp-tbl" style="margin-top:10px;"><thead><tr><td><b>Escola</b></td><td><b>Disciplina</b></td><td><b>Papel</b></td><td><b>Horas</b></td></tr></thead><tbody>' + cargas + '</tbody></table>'
     + '<div class="comp-foot">Documento gerado pelo SACV — Sistema de Automação de Cargas Vagas</div></div>'
     + '<div class="actions" style="margin-top:16px;"><button class="btn btn-outline" onclick="closeModal()">Fechar</button><button class="btn btn-outline" onclick="compPdf(' + id + ')">Baixar PDF</button><button class="btn btn-navy" onclick="window.print()">Imprimir</button></div>';
