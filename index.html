@@ -4342,7 +4342,7 @@ function buildLotScreens(){
     var det = '<div class="card"><div class="title-band"><span id="lotMunTitulo' + s + '">Lotações</span> <span class="tag">RF23 · RF24 · RF28</span></div><div class="body">'
       + '<div id="lotRefD' + s + '"></div><div id="lotMunResumo' + s + '" style="display:flex;gap:12px;margin-bottom:14px;"></div>'
       + '<div class="lot-filtros"><select id="lotFiltro' + s + '" onchange="renderLotMun()"><option value="">Todas as vagas</option><option value="Disponível">Disponíveis</option><option value="Parcial">Parcialmente lotadas</option><option value="Preenchida">Preenchidas</option></select><input id="lotBusca' + s + '" placeholder="Buscar por escola, disciplina ou servidor" oninput="renderLotMun()"><span style="flex:1"></span><button class="btn btn-navy" onclick="lotBaixar(\'mun\')">⬇ Baixar relatório PDF (preenchidas e disponíveis)</button></div>'
-      + '<table><thead><tr><th>Escola</th><th>Disciplina</th><th>Horas</th><th>Lotadas / saldo</th><th>Situação</th><th>Servidores lotados</th><th></th></tr></thead><tbody id="lotMunBody' + s + '"></tbody></table>'
+      + '<table><thead><tr><th>Escola</th><th>Disciplina</th><th>Horas</th><th>Horas lotadas / que faltam</th><th>Situação</th><th>Servidores lotados</th><th></th></tr></thead><tbody id="lotMunBody' + s + '"></tbody></table>'
       + '<div style="margin-top:16px;"><button class="btn btn-outline" onclick="go(\'LT' + s + '\')">← Voltar aos municípios</button></div></div></div>';
     var rg = '<div class="card"><div class="title-band"><span id="lotRegTitulo' + s + '">Registrar lotação</span> <span class="tag">RF23</span></div><div class="body"><div id="lotReg' + s + '"></div></div></div>';
     w.insertAdjacentHTML('beforeend', '<div class="screen" id="scr-LT' + s + '">' + lotChrome(av, '<b>Lotações</b>', lista) + '</div><div class="screen" id="scr-LM' + s + '">' + lotChrome(av, 'Lotações &nbsp;›&nbsp; <b id="lotCrumb' + s + '">Município</b>', det) + '</div><div class="screen" id="scr-LR' + s + '">' + lotChrome(av, 'Lotações &nbsp;›&nbsp; <span id="lotCrumbR' + s + '">Município</span> &nbsp;›&nbsp; <b>Registrar lotação</b>', rg) + '</div>');
@@ -4385,7 +4385,7 @@ function blocoLot(l, v){
   var it = l.itens.find(function(i){ return i.vagaId === v.id; });
   var canc = l.status === 'Cancelada';
   var b = 'padding:5px 10px;font-size:11.5px;';
-  var h = '<div style="padding:8px 0;border-bottom:1px dashed var(--gray-200);' + (canc ? 'opacity:.6;' : '') + '"><div><b' + (canc ? ' style="text-decoration:line-through;"' : '') + '>' + l.s.nome + '</b> · ' + it.horas + 'h <span class="badge ' + (l.envio === 'Enviado' ? 'green' : 'yellow') + '">' + l.envio + '</span>' + (canc ? ' <span class="badge gray">Cancelada · ' + l.motivo + '</span>' : '') + '</div>'
+  var h = '<div style="padding:8px 0;border-bottom:1px dashed var(--gray-200);' + (canc ? 'opacity:.6;' : '') + '"><div><b' + (canc ? ' style="text-decoration:line-through;"' : '') + '>' + l.s.nome + '</b> · ' + it.horas + 'h <span class="badge ' + (l.envio === 'Enviado' ? 'green' : 'yellow') + '">Envio ao Admissional: ' + l.envio + '</span>' + (canc ? ' <span class="badge gray">Cancelada · ' + l.motivo + '</span>' : '') + '</div>'
     + '<div style="font-size:11.5px;color:var(--muted);">' + mascCpf(l.s.cpf) + ' · matrícula ' + matTxt(l.s) + ' · ' + l.n + '</div>'
     + (tagsLot(l, v) ? '<div style="margin-top:3px;">' + tagsLot(l, v) + '</div>' : '') + '<div style="margin-top:5px;display:flex;gap:6px;flex-wrap:wrap;">';
   if (!canc) h += '<button class="btn btn-outline" style="' + b + '" onclick="verComprovante(' + l.id + ')">Comprovante</button><button class="btn btn-outline" style="' + b + '" onclick="abrirCorrigir(' + l.id + ')">Corrigir</button><button class="btn btn-outline" style="' + b + '" onclick="abrirCancelar(' + l.id + ')">Cancelar lotação</button>';
@@ -4407,12 +4407,12 @@ function renderLotMun(){
   });
   document.getElementById('lotMunBody' + s).innerHTML = rows.length ? rows.map(function(x){
     var u = usadas(x), sd = x.ch - u, st = sitVaga(x);
-    var badge = '<span class="badge ' + (st === 'Preenchida' ? 'green' : (st === 'Parcial' ? 'yellow' : 'gray')) + '">' + (st === 'Preenchida' ? 'Preenchida' : (st === 'Parcial' ? 'Parcialmente lotada' : 'Disponível')) + '</span>';
+    var badge = '<span class="badge ' + (st === 'Preenchida' ? 'green' : (st === 'Parcial' ? 'yellow' : 'gray')) + '">' + (st === 'Preenchida' ? 'Preenchida' : (st === 'Parcial' ? 'Parcialmente lotada · faltam ' + sd + 'h' : 'Disponível')) + '</span>';
     var extra = (x.integral ? ' <span class="badge gray">Escola integral · 1 professor</span>' : '') + (x.ponta ? ' <span class="badge gray">Carga abaixo do corte</span>' : '');
     var servs = lotsDaVaga(x, true).map(function(l){ return blocoLot(l, x); }).join('') || '—';
     var podeLotar = sd > 0 && !(x.integral && u > 0) && (!x.ponta || x.tipo === 'Indígena');
-    return '<tr><td>' + x.esc + '</td><td>' + x.disc + extra + '</td><td>' + x.ch + 'h</td><td>' + u + 'h / ' + sd + 'h</td><td>' + badge + '</td><td>' + servs + '</td>'
-      + '<td>' + (podeLotar ? '<button class="btn btn-navy" style="padding:6px 12px;font-size:12px;" onclick="abrirLotar(' + x.id + ')">Lotar servidor</button>' : '') + '</td></tr>';
+    return '<tr><td>' + x.esc + '</td><td>' + x.disc + extra + '</td><td>' + x.ch + 'h</td><td>Lotadas: ' + u + 'h<br>' + (sd > 0 ? '<b>Faltam: ' + sd + 'h</b>' : 'Completa') + '</td><td>' + badge + '</td><td>' + servs + '</td>'
+      + '<td>' + (podeLotar ? '<button class="btn btn-navy" style="padding:6px 12px;font-size:12px;" onclick="abrirLotar(' + x.id + ')">Lotar servidor' + (u > 0 ? ' (faltam ' + sd + 'h)' : '') + '</button>' : '') + '</td></tr>';
   }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma vaga encontrada.</td></tr>';
 }
 
