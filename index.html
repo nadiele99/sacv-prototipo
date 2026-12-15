@@ -1285,8 +1285,9 @@ const flows = {
     {id:'A1', label:'Painel'},
     {id:'A3', label:'Análise/filtro'},
     {id:'A5', label:'Conclusão'},
-    /* OCULTO (reativar quando solicitado) {id:'LTa', label:'Lotações'}, */
-    /* OCULTO (reativar quando solicitado) {id:'VNa', label:'Vagas não utilizadas'}, */
+    {id:'LTa', label:'Lotações'},
+    {id:'CSa', label:'Consulta por servidor'},
+    {id:'VNa', label:'Vagas não utilizadas'},
   ],
   gerente: [
     {id:'GB', label:'Base do SILS'},
@@ -1294,8 +1295,9 @@ const flows = {
     {id:'G0', label:'Ciclos de análise'},
     {id:'G1', label:'Painel Gerente'},
     {id:'G4', label:'Revisão e consolidado'},
-    /* OCULTO (reativar quando solicitado) {id:'LTg', label:'Lotações'}, */
-    /* OCULTO (reativar quando solicitado) {id:'VNg', label:'Vagas não utilizadas'}, */
+    {id:'LTg', label:'Lotações'},
+    {id:'CSg', label:'Consulta por servidor'},
+    {id:'VNg', label:'Vagas não utilizadas'},
     {id:'GC', label:'Consolidado final'},
   ]
 };
@@ -4304,6 +4306,8 @@ var vagasLot = [
   {id:18, mun:'Manaus', esc:'E.E. Tutor Digital', disc:'Ciências Biológicas', ch:20, tipo:'Mediado'},
   {id:19, mun:'Manaus', esc:'E.E. Tutor Digital', disc:'Matemática', ch:20, tipo:'Mediado'}
 ];
+vagasLot.forEach(function(v, i){ v.turno = ['MATUTINO','VESPERTINO','MATUTINO','NOTURNO'][i % 4]; v.ensino = v.tipo === 'Mediado' ? 'ENSINO MEDIO MEDIADO POR TECNOLOGIA' : (v.tipo === 'Indígena' ? 'ENSINO MEDIO INDIGENA' : (i % 2 ? 'ENSINO FUNDAMENTAL - 6º A 9º ANO' : 'ENSINO MEDIO')); v.cod = String(20260033300 + i * 53); });
+
 function it_(v,h,d,p){ return {vagaId:v, horas:h, discConv:d, papel:p||'Convocação'}; }
 var lotacoes = [
   {id:1, n:'LOT-2026-0001', status:'Confirmada', origem:'Manual',
@@ -4371,7 +4375,7 @@ function buildLotScreens(){
     var det = '<div class="card"><div class="title-band"><span id="lotMunTitulo' + s + '">Lotações</span> <span class="tag">RF23 · RF24 · RF28</span></div><div class="body">'
       + '<div id="lotRefD' + s + '"></div><div id="lotMunResumo' + s + '" style="display:flex;gap:12px;margin-bottom:14px;"></div>'
       + '<div class="lot-filtros"><select id="lotFiltro' + s + '" onchange="renderLotMun()"><option value="">Todas as vagas</option><option value="Disponível">Disponíveis</option><option value="Parcial">Parcialmente lotadas</option><option value="Preenchida">Preenchidas</option></select><input id="lotBusca' + s + '" placeholder="Buscar por escola, disciplina ou servidor" oninput="renderLotMun()"><span style="flex:1"></span><button class="btn btn-navy" onclick="lotBaixar(\'mun\')">⬇ Baixar relatório PDF (preenchidas e disponíveis)</button></div>'
-      + '<table><thead><tr><th>Escola</th><th>Disciplina</th><th>Horas</th><th>Horas lotadas / que faltam</th><th>Situação</th><th>Servidores lotados</th><th></th></tr></thead><tbody id="lotMunBody' + s + '"></tbody></table>'
+      + '<table><thead><tr><th>Nº da carga</th><th>Escola</th><th>Turno</th><th>Ensino</th><th>Disciplina</th><th>Horas</th><th>Horas lotadas / que faltam</th><th>Situação</th><th>Servidores lotados</th><th></th></tr></thead><tbody id="lotMunBody' + s + '"></tbody></table>'
       + '<div style="margin-top:16px;"><button class="btn btn-outline" onclick="go(\'LT' + s + '\')">← Voltar aos municípios</button></div></div></div>';
     var rg = '<div class="card"><div class="title-band"><span id="lotRegTitulo' + s + '">Registrar lotação</span> <span class="tag">RF23</span></div><div class="body"><div id="lotReg' + s + '"></div></div></div>';
     w.insertAdjacentHTML('beforeend', '<div class="screen" id="scr-LT' + s + '">' + lotChrome(av, '<b>Lotações</b>', lista) + '</div><div class="screen" id="scr-LM' + s + '">' + lotChrome(av, 'Lotações &nbsp;›&nbsp; <b id="lotCrumb' + s + '">Município</b>', det) + '</div><div class="screen" id="scr-LR' + s + '">' + lotChrome(av, 'Lotações &nbsp;›&nbsp; <span id="lotCrumbR' + s + '">Município</span> &nbsp;›&nbsp; <b>Registrar lotação</b>', rg) + '</div>');
@@ -4428,7 +4432,7 @@ function renderLotMun(){
   var todas = vagasLot.filter(function(x){ return x.mun === m && x.tipo === lotTipo; });
   document.getElementById('lotRefD' + s).innerHTML = lotRef();
   var c = contagens(todas.filter(contavel));
-  document.getElementById('lotMunResumo' + s).innerHTML = kpiBox(c.total, 'Vagas do município', 'var(--navy-700)') + kpiBox(c.pre, 'Preenchidas', 'var(--green-dark)') + kpiBox(c.par, 'Parcialmente lotadas', '#8A6100') + kpiBox(c.dis, 'Disponíveis', 'var(--navy-700)');
+  document.getElementById('lotMunResumo' + s).innerHTML = kpiBox(c.total, 'Total de cargas do município', 'var(--navy-700)') + kpiBox(c.pre, 'Preenchidas', 'var(--green-dark)') + kpiBox(c.par, 'Parcialmente lotadas', '#8A6100') + kpiBox(c.dis, 'Disponíveis', 'var(--navy-700)');
   var f = document.getElementById('lotFiltro' + s).value, q = document.getElementById('lotBusca' + s).value.toLowerCase();
   var rows = todas.filter(function(x){
     var nomes = lotsDaVaga(x, true).map(function(l){ return l.s.nome; }).join(' ');
@@ -4440,7 +4444,7 @@ function renderLotMun(){
     var extra = (x.integral ? ' <span class="badge gray">Escola integral · 1 professor</span>' : '') + (x.ponta ? ' <span class="badge gray">Carga abaixo do corte</span>' : '');
     var servs = lotsDaVaga(x, true).map(function(l){ return blocoLot(l, x); }).join('') || '—';
     var podeLotar = sd > 0 && !(x.integral && u > 0) && (!x.ponta || x.tipo === 'Indígena');
-    return '<tr><td>' + x.esc + '</td><td>' + x.disc + extra + '</td><td>' + x.ch + 'h</td><td>Lotadas: ' + u + 'h<br>' + (sd > 0 ? '<b>Faltam: ' + sd + 'h</b>' : 'Completa') + '</td><td>' + badge + '</td><td>' + servs + '</td>'
+    return '<tr><td>' + x.cod + '</td><td>' + x.esc + '</td><td>' + x.turno + '</td><td style="font-size:12px;">' + x.ensino + '</td><td>' + x.disc + extra + '</td><td>' + x.ch + 'h</td><td>Lotadas: ' + u + 'h<br>' + (sd > 0 ? '<b>Faltam: ' + sd + 'h</b>' : 'Completa') + '</td><td>' + badge + '</td><td>' + servs + '</td>'
       + '<td>' + (podeLotar ? '<button class="btn btn-navy" style="padding:6px 12px;font-size:12px;" onclick="abrirLotar(' + x.id + ')">Lotar servidor' + (u > 0 ? ' (faltam ' + sd + 'h)' : '') + '</button>' : '') + '</td></tr>';
   }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma vaga encontrada.</td></tr>';
 }
@@ -4643,40 +4647,85 @@ function verHistorico(lotId){
   document.getElementById('overlay').classList.add('show');
 }
 function cargoTxt(l){ return l.s.matDef ? 'Professor' : '— (aparece depois da matrícula definitiva)'; }
+function compCampos(l){
+  var v0 = vagaById(l.itens[0].vagaId);
+  var alt = l.hist.filter(function(h){ return h.acao !== 'Registrada'; }).slice(-1)[0];
+  var srv = [
+    ['Nome', l.s.nome], ['CPF', mascCpf(l.s.cpf)],
+    ['ILS', l.s.ils || ('2026 ' + (1000 + l.id * 37))],
+    ['Matrícula', matTxt(l.s) + (l.s.matDef && l.s.matTemp ? ' · temporária anterior ' + l.s.matTemp : '')],
+    ['Situação (SILS)', 'A0 EXERCÍCIO REGULAR'],
+    ['Unidade administrativa', v0.esc],
+    ['Cargo', cargoTxt(l)]
+  ];
+  var lot = [
+    ['Escola', v0.esc], ['Município', v0.mun], ['Dt. admissão', fmtD(l.ini)], ['Situação', 'ATIVO'], ['Função', 'PROFESSOR'], ['Tipo de lotação (vínculo)', l.s.vinculo],
+    ['Início da lotação', fmtD(l.ini)], ['Fim da lotação', fmtD(l.fim)], ['Horas do contrato', l.contrato + 'h'], ['Total da carga', totHoras(l) + 'h'],
+    ['Inclusão', l.em + ' - ' + l.por], ['Alteração', alt ? alt.em + ' - ' + alt.por : '—'], ['Observações', l.obs || '—']
+  ];
+  var cargas = l.itens.map(function(i){ var v = vagaById(i.vagaId); return [v.cod, v.esc + ' (' + v.mun + ')', v.turno, v.disc + (i.discConv !== v.disc ? ' · convocado por ' + i.discConv : ''), i.papel, i.horas + 'h']; });
+  return {srv:srv, lot:lot, cargas:cargas};
+}
 function verComprovante(id, novo){
   var l = lotById(id); if (!l || l.status !== 'Confirmada') return;
   var box = document.getElementById('modalBox');
   box.className = 'modal-aviso comprovante'; box.style.width = '';
-  var cargas = l.itens.map(function(i){ var v = vagaById(i.vagaId); return '<tr><td>' + v.esc + '<div style="font-size:11.5px;color:var(--muted);">' + v.mun + ' · Tipo ' + TIPO_LBL[v.tipo] + '</div></td><td>' + v.disc + (i.discConv !== v.disc ? '<div style="font-size:11.5px;color:var(--muted);">convocado por ' + i.discConv + '</div>' : '') + '</td><td>' + i.papel + '</td><td>' + i.horas + 'h</td></tr>'; }).join('');
+  var c = compCampos(l);
+  var rows = function(a){ return a.map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join(''); };
+  var cg = c.cargas.map(function(r){ return '<tr>' + r.map(function(x){ return '<td>' + x + '</td>'; }).join('') + '</tr>'; }).join('');
+  var tit = 'font-weight:700;margin:14px 0 6px;color:var(--navy-700);';
   box.innerHTML = (novo ? '<div class="note" style="margin-bottom:12px;">✓ Lotação registrada. Dados e comprovante enviados ao Sistema Admissional.</div>' : '')
-    + '<div class="comp-doc"><div class="comp-head"><div class="org">GOVERNO DO ESTADO DO AMAZONAS · SEDUC-AM · GELOT</div><h3>Comprovante de Lotação</h3><div class="num">Nº ' + l.n + ' · emitido em ' + l.em + '</div></div><table class="comp-tbl">'
-    + '<tr><td>Servidor</td><td>' + l.s.nome + '</td></tr><tr><td>CPF</td><td>' + mascCpf(l.s.cpf) + '</td></tr>'
-    + '<tr><td>Matrícula</td><td>' + matTxt(l.s) + (l.s.matDef && l.s.matTemp ? ' · temporária anterior ' + l.s.matTemp : '') + '</td></tr>'
-    + '<tr><td>Vínculo</td><td>' + l.s.vinculo + '</td></tr><tr><td>Cargo</td><td>' + cargoTxt(l) + '</td></tr>'
-    + '<tr><td>Início e fim da lotação</td><td>' + fmtD(l.ini) + ' a ' + fmtD(l.fim) + '</td></tr>'
-    + '<tr><td>Horas do contrato</td><td>' + l.contrato + 'h</td></tr><tr><td>Total da carga</td><td>' + totHoras(l) + 'h</td></tr>'
-    + '<tr><td>Observação</td><td>' + (l.obs || '—') + '</td></tr>'
-    + '<tr><td>Registrado por</td><td>' + l.por + ' · GELOT</td></tr></table>'
-    + '<table class="comp-tbl" style="margin-top:10px;"><thead><tr><td><b>Escola</b></td><td><b>Disciplina</b></td><td><b>Papel</b></td><td><b>Horas</b></td></tr></thead><tbody>' + cargas + '</tbody></table>'
-    + '<div class="comp-foot">Documento gerado pelo SACV — Sistema de Automação de Cargas Vagas</div></div>'
+    + '<div class="comp-doc"><div class="comp-head"><div class="org">GOVERNO DO ESTADO DO AMAZONAS · SEDUC-AM · GELOT</div><h3>Consulta Lotação do Servidor</h3><div class="num">Nº ' + l.n + ' · emitido em ' + l.em + '</div></div>'
+    + '<table class="comp-tbl">' + rows(c.srv) + '</table>'
+    + '<div style="' + tit + '">Lotação</div><table class="comp-tbl">' + rows(c.lot) + '</table>'
+    + '<div style="' + tit + '">Carga horária</div><table class="comp-tbl"><thead><tr><td><b>Nº da carga</b></td><td><b>Escola</b></td><td><b>Turno</b></td><td><b>Disciplina</b></td><td><b>Papel</b></td><td><b>Horas</b></td></tr></thead><tbody>' + cg + '</tbody></table>'
+    + '<div style="font-size:11.5px;color:var(--muted);margin-top:12px;">Modelo baseado na tela "Consulta Lotação Servidor" do SILS. CPF mascarado.</div></div>'
     + '<div class="actions" style="margin-top:16px;"><button class="btn btn-outline" onclick="closeModal()">Fechar</button><button class="btn btn-outline" onclick="compPdf(' + id + ')">Baixar PDF</button><button class="btn btn-navy" onclick="window.print()">Imprimir</button></div>';
   document.getElementById('overlay').classList.add('show');
 }
 function compPdf(id){
-  var l = lotById(id);
+  var l = lotById(id), c = compCampos(l);
   pdfLib().then(function(){
     var doc = new window.jspdf.jsPDF({unit:'mm', format:'a4'});
     doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(22,40,79); doc.text('GOVERNO DO ESTADO DO AMAZONAS · SEDUC-AM · GELOT', 105, 16, {align:'center'});
-    doc.setFontSize(16); doc.text('Comprovante de Lotação', 105, 25, {align:'center'});
+    doc.setFontSize(16); doc.text('Consulta Lotação do Servidor', 105, 25, {align:'center'});
     doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(107,114,128); doc.text('Nº ' + l.n + ' · emitido em ' + l.em, 105, 31, {align:'center'});
-    doc.autoTable({startY:38, body:[['Servidor', l.s.nome], ['CPF', mascCpf(l.s.cpf)], ['Matrícula', matTxt(l.s) + (l.s.matDef && l.s.matTemp ? ' · temporária anterior ' + l.s.matTemp : '')], ['Vínculo', l.s.vinculo], ['Cargo', cargoTxt(l)], ['Início e fim da lotação', fmtD(l.ini) + ' a ' + fmtD(l.fim)], ['Horas do contrato', l.contrato + 'h'], ['Total da carga', totHoras(l) + 'h'], ['Observação', l.obs || '—'], ['Registrado por', l.por + ' · GELOT']], styles:{fontSize:9}, columnStyles:{0:{fontStyle:'bold', cellWidth:50}}, theme:'grid'});
-    doc.autoTable({startY:doc.lastAutoTable.finalY + 6, head:[['Escola','Disciplina','Papel','Horas']], body:l.itens.map(function(i){ var v = vagaById(i.vagaId); return [v.esc + ' (' + v.mun + ')', v.disc + (i.discConv !== v.disc ? ' · convocado por ' + i.discConv : ''), i.papel, i.horas + 'h']; }), styles:{fontSize:9}, headStyles:{fillColor:[22,40,79]}});
-    doc.setFontSize(8); doc.text('Documento gerado pelo SACV — Sistema de Automação de Cargas Vagas', 105, 285, {align:'center'});
+    var cs = {fontStyle:'bold', cellWidth:50};
+    doc.autoTable({startY:36, body:c.srv, styles:{fontSize:9}, columnStyles:{0:cs}, theme:'grid'});
+    doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(22,40,79); doc.text('Lotação', 14, doc.lastAutoTable.finalY + 7);
+    doc.autoTable({startY:doc.lastAutoTable.finalY + 9, body:c.lot, styles:{fontSize:9}, columnStyles:{0:cs}, theme:'grid'});
+    doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(22,40,79); doc.text('Carga horária', 14, doc.lastAutoTable.finalY + 7);
+    doc.autoTable({startY:doc.lastAutoTable.finalY + 9, head:[['Nº da carga','Escola','Turno','Disciplina','Papel','Horas']], body:c.cargas, styles:{fontSize:8.5}, headStyles:{fillColor:[22,40,79]}});
+    doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(107,114,128); doc.text('Documento gerado pelo SACV — Sistema de Automação de Cargas Vagas', 105, 285, {align:'center'});
     doc.save('comprovante_' + l.n + '.pdf');
   }).catch(function(e){ alert(e.message); });
 }
+function buildConsultaScreens(){
+  [['a','analista','A'],['g','gerente','J']].forEach(function(x){
+    var s = x[0], av = x[2], w = document.getElementById('perfil-' + x[1]);
+    var inner = '<div class="card"><div class="title-band">Consulta por servidor <span class="tag">RF24</span></div><div class="body">'
+      + '<div class="note">Consulta no formato da tela "Consulta Lotação Servidor" do SILS: busque o servidor por nome, CPF ou matrícula e abra o comprovante.</div>'
+      + '<div style="display:flex;gap:12px;margin-bottom:18px;"><input id="csBusca' + s + '" style="flex:1" placeholder="Buscar por nome, CPF ou matrícula" oninput="renderConsultaServidor()"></div>'
+      + '<table><thead><tr><th>Servidor</th><th>CPF</th><th>Matrícula</th><th>Escola · município</th><th>Nº da carga</th><th>Início e fim</th><th>Situação</th><th></th></tr></thead><tbody id="csBody' + s + '"></tbody></table></div></div>';
+    w.insertAdjacentHTML('beforeend', '<div class="screen" id="scr-CS' + s + '">' + lotChrome(av, '<b>Consulta por servidor</b>', inner) + '</div>');
+  });
+}
+function renderConsultaServidor(){
+  var s = lotSfx(), el = document.getElementById('csBusca' + s); if (!el) return;
+  var q = (el.value || '').toLowerCase().replace(/[.\-]/g, '');
+  var rows = lotacoes.filter(function(l){
+    var t = (l.s.nome + ' ' + l.s.cpf + ' ' + l.s.matTemp + ' ' + (l.s.matDef || '')).toLowerCase().replace(/[.\-]/g, '');
+    return !q || t.indexOf(q) >= 0;
+  });
+  document.getElementById('csBody' + s).innerHTML = rows.length ? rows.map(function(l){
+    var v0 = vagaById(l.itens[0].vagaId), ok = l.status === 'Confirmada';
+    var cods = l.itens.map(function(i){ return vagaById(i.vagaId).cod; }).join('<br>');
+    return '<tr><td>' + l.s.nome + '</td><td>' + mascCpf(l.s.cpf) + '</td><td>' + matTxt(l.s) + '</td><td>' + v0.esc + '<div style="font-size:11.5px;color:var(--muted);">' + v0.mun + '</div></td><td>' + cods + '</td><td>' + fmtD(l.ini) + ' a ' + fmtD(l.fim) + '</td><td><span class="badge ' + (ok ? 'green' : 'gray') + '">' + l.status + '</span></td><td>' + (ok ? '<button class="btn btn-outline" style="padding:5px 10px;font-size:11.5px;" onclick="verComprovante(' + l.id + ')">Ver consulta</button>' : '—') + '</td></tr>';
+  }).join('') : '<tr><td colspan="8">Nenhum servidor encontrado.</td></tr>';
+}
 buildLotScreens();
-(function(){ var _sh = showScreen; showScreen = function(){ _sh(); if (current === 'LRa' || current === 'LRg') renderReg(); }; })();
+buildConsultaScreens();
+(function(){ var _sh = showScreen; showScreen = function(){ _sh(); if (current === 'LRa' || current === 'LRg') renderReg(); if (current === 'CSa' || current === 'CSg') renderConsultaServidor(); }; })();
 
 // ===== Vagas não utilizadas (RF25 situação das vagas · RF26 visualizar não utilizadas)
 const VAGAS_NU = [
