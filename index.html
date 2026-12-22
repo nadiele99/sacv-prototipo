@@ -686,6 +686,13 @@ svg.lucide{stroke-width:2;}
   .card .body [id^="lotReg"] > .field{margin-bottom:22px;}
   .overlay .modal-aviso .field{margin-bottom:18px;}
   .card .body [id^="lotReg"] .lot-radios{margin-top:0;}
+
+#scr-LMa .card .body, #scr-LMg .card .body{overflow-x:auto;}
+#scr-LMa table, #scr-LMg table{width:100%;}
+#scr-LMa th, #scr-LMg th, #scr-LMa td, #scr-LMg td{padding:10px 8px;}
+#scr-LMa .badge, #scr-LMg .badge{white-space:normal;}
+#scr-LMa td .btn, #scr-LMg td .btn{white-space:normal;text-align:center;}
+
 </style>
 </head>
 <body>
@@ -4375,7 +4382,7 @@ function buildLotScreens(){
     var det = '<div class="card"><div class="title-band"><span id="lotMunTitulo' + s + '">Lotações</span> <span class="tag">RF23 · RF24 · RF28</span></div><div class="body">'
       + '<div id="lotRefD' + s + '"></div><div id="lotMunResumo' + s + '" style="display:flex;gap:12px;margin-bottom:14px;"></div>'
       + '<div class="lot-filtros"><select id="lotFiltro' + s + '" onchange="renderLotMun()"><option value="">Todas as vagas</option><option value="Disponível">Disponíveis</option><option value="Parcial">Parcialmente lotadas</option><option value="Preenchida">Preenchidas</option></select><input id="lotBusca' + s + '" placeholder="Buscar por escola, disciplina ou servidor" oninput="renderLotMun()"><span style="flex:1"></span><button class="btn btn-navy" onclick="lotBaixar(\'mun\')">⬇ Baixar relatório PDF (preenchidas e disponíveis)</button></div>'
-      + '<table><thead><tr><th>Nº da carga</th><th>Escola</th><th>Turno</th><th>Ensino</th><th>Disciplina</th><th>Horas</th><th>Horas lotadas / que faltam</th><th>Situação</th><th>Servidores lotados</th><th></th></tr></thead><tbody id="lotMunBody' + s + '"></tbody></table>'
+      + '<table><thead><tr><th>Nº da carga</th><th>Escola · turno · ensino</th><th>Disciplina</th><th>Horas</th><th>Horas lotadas / que faltam</th><th>Situação</th><th>Servidores lotados</th><th></th></tr></thead><tbody id="lotMunBody' + s + '"></tbody></table>'
       + '<div style="margin-top:16px;"><button class="btn btn-outline" onclick="go(\'LT' + s + '\')">← Voltar aos municípios</button></div></div></div>';
     var rg = '<div class="card"><div class="title-band"><span id="lotRegTitulo' + s + '">Registrar lotação</span> <span class="tag">RF23</span></div><div class="body"><div id="lotReg' + s + '"></div></div></div>';
     w.insertAdjacentHTML('beforeend', '<div class="screen" id="scr-LT' + s + '">' + lotChrome(av, '<b>Lotações</b>', lista) + '</div><div class="screen" id="scr-LM' + s + '">' + lotChrome(av, 'Lotações &nbsp;›&nbsp; <b id="lotCrumb' + s + '">Município</b>', det) + '</div><div class="screen" id="scr-LR' + s + '">' + lotChrome(av, 'Lotações &nbsp;›&nbsp; <span id="lotCrumbR' + s + '">Município</span> &nbsp;›&nbsp; <b>Registrar lotação</b>', rg) + '</div>');
@@ -4444,7 +4451,7 @@ function renderLotMun(){
     var extra = (x.integral ? ' <span class="badge gray">Escola integral · 1 professor</span>' : '') + (x.ponta ? ' <span class="badge gray">Carga abaixo do corte</span>' : '');
     var servs = lotsDaVaga(x, true).map(function(l){ return blocoLot(l, x); }).join('') || '—';
     var podeLotar = sd > 0 && !(x.integral && u > 0) && (!x.ponta || x.tipo === 'Indígena');
-    return '<tr><td>' + x.cod + '</td><td>' + x.esc + '</td><td>' + x.turno + '</td><td style="font-size:12px;">' + x.ensino + '</td><td>' + x.disc + extra + '</td><td>' + x.ch + 'h</td><td>Lotadas: ' + u + 'h<br>' + (sd > 0 ? '<b>Faltam: ' + sd + 'h</b>' : 'Completa') + '</td><td>' + badge + '</td><td>' + servs + '</td>'
+    return '<tr><td>' + x.cod + '</td><td>' + x.esc + '<div style="font-size:11.5px;color:var(--muted);">' + x.turno + ' · ' + x.ensino + '</div></td><td>' + x.disc + extra + '</td><td>' + x.ch + 'h</td><td>Lotadas: ' + u + 'h<br>' + (sd > 0 ? '<b>Faltam: ' + sd + 'h</b>' : 'Completa') + '</td><td>' + badge + '</td><td>' + servs + '</td>'
       + '<td>' + (podeLotar ? '<button class="btn btn-navy" style="padding:6px 12px;font-size:12px;" onclick="abrirLotar(' + x.id + ')">Lotar servidor' + (u > 0 ? ' (faltam ' + sd + 'h)' : '') + '</button>' : '') + '</td></tr>';
   }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma vaga encontrada.</td></tr>';
 }
