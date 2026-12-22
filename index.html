@@ -4588,7 +4588,7 @@ function renderReg(){
   reg.itens.forEach(function(it, i){
     var v = vagaById(it.vagaId), sd = saldoVaga(v, reg.id);
     h += '<tr><td><b>' + v.mun + '</b> · ' + v.esc + '<div style="font-size:12px;color:var(--muted);">' + v.disc + ' · Tipo ' + TIPO_LBL[v.tipo] + (v.integral ? ' · escola integral' : '') + '</div></td>'
-      + '<td><div style="font-size:20px;font-weight:700;color:var(--navy-700);line-height:1.1;">' + v.ch + 'h</div><div style="font-size:12px;color:var(--muted);">' + sd + 'h livres</div></td>'
+      + '<td><div style="font-size:20px;font-weight:700;color:var(--navy-700);line-height:1.1;">' + sd + 'h livres</div><div style="font-size:12px;color:var(--muted);">vaga de ' + v.ch + 'h</div></td>'
       + '<td><input type="number" min="1" max="' + sd + '" placeholder="0" value="' + (it.horas || '') + '" style="width:70px;" oninput="regItem(' + i + ',\'horas\',this.value)"></td>'
       + '<td><select onchange="regDisc(' + i + ',this.value)"><option value="' + v.disc + '"' + (!it.outra ? ' selected' : '') + '>' + v.disc + ' (a da vaga)</option><option value="__outra"' + (it.outra ? ' selected' : '') + '>Outra disciplina (reversão)</option></select>' + (it.outra ? '<input placeholder="Disciplina pela qual foi convocado" value="' + it.discConv.replace(/"/g, '&quot;') + '" style="margin-top:6px;" oninput="regItem(' + i + ',\'discConv\',this.value)">' : '') + '</td>'
       + '<td><select onchange="regPapel(' + i + ',this.value)"><option' + (it.papel === 'Convocação' ? ' selected' : '') + '>Convocação</option><option' + (it.papel === 'Complementar' ? ' selected' : '') + '>Complementar</option></select></td>'
