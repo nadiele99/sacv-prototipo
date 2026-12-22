@@ -4535,7 +4535,8 @@ function abrirCorrigir(lotId){
 }
 function regSet(k, v){ reg.s[k] = v; }
 function regTop(k, v){ reg[k] = v; }
-function regItem(i, k, v){ reg.itens[i][k] = k === 'horas' ? (parseInt(v, 10) || 0) : v; }
+function regRestTxt(i){ var it = reg.itens[i], v = vagaById(it.vagaId), r = saldoVaga(v, reg.id) - it.horas; return r < 0 ? '<span style="color:var(--red-dark);font-weight:600;">Passa do disponível em ' + (-r) + 'h</span>' : (r === 0 ? '<span style="color:var(--green-dark);font-weight:600;">Completa a vaga</span>' : '<b>Após esta lotação: faltam ' + r + 'h</b>'); }
+function regItem(i, k, v){ reg.itens[i][k] = k === 'horas' ? (parseInt(v, 10) || 0) : v; if (k === 'horas'){ var el = document.getElementById('regRest' + i); if (el) el.innerHTML = regRestTxt(i); } }
 function regOrigem(o){ reg.origem = o; renderReg(); }
 function regAdm(i){
   if (i === '') return;
@@ -4570,11 +4571,11 @@ function renderReg(){
   h += '<div class="note" style="margin-top:4px;">Todo servidor tem matrícula ao ser lotado: a temporária já vem com o cadastro do SILS. Quando ele ganhar a definitiva, o analista volta aqui (Corrigir) e preenche. O cargo só aparece depois da matrícula definitiva.</div>';
   h += '<label class="lot-check"><input type="checkbox" ' + (reg.sils ? 'checked' : '') + ' onchange="regTop(\'sils\',this.checked)" style="width:auto;"> Confirmo que o servidor tem cadastro ativo no SILS *</label>';
   h += '<div class="lot-sec">2. Vaga(s) da lotação</div>';
-  h += '<table><thead><tr><th>Vaga (carga)</th><th>Horas / saldo</th><th>Horas a lotar</th><th>Disciplina da convocação</th><th>Papel na lotação</th><th></th></tr></thead><tbody>';
+  h += '<table><thead><tr><th>Vaga (carga)</th><th>Carga e saldo da vaga</th><th>Horas a lotar</th><th>Disciplina da convocação</th><th>Papel na lotação</th><th></th></tr></thead><tbody>';
   reg.itens.forEach(function(it, i){
     var v = vagaById(it.vagaId), sd = saldoVaga(v, reg.id);
     h += '<tr><td><b>' + v.mun + '</b> · ' + v.esc + '<div style="font-size:12px;color:var(--muted);">' + v.disc + ' · Tipo ' + TIPO_LBL[v.tipo] + (v.integral ? ' · escola integral' : '') + '</div></td>'
-      + '<td>' + v.ch + 'h / ' + sd + 'h</td>'
+      + '<td><div>Carga: ' + v.ch + 'h</div><div>Disponível: ' + sd + 'h</div><div id="regRest' + i + '" style="margin-top:4px;font-size:12px;">' + regRestTxt(i) + '</div></td>'
       + '<td><input type="number" min="1" value="' + it.horas + '" style="width:70px;" oninput="regItem(' + i + ',\'horas\',this.value)"></td>'
       + '<td><select onchange="regDisc(' + i + ',this.value)"><option value="' + v.disc + '"' + (!it.outra ? ' selected' : '') + '>' + v.disc + ' (a da vaga)</option><option value="__outra"' + (it.outra ? ' selected' : '') + '>Outra disciplina (reversão)</option></select>' + (it.outra ? '<input placeholder="Disciplina pela qual foi convocado" value="' + it.discConv.replace(/"/g, '&quot;') + '" style="margin-top:6px;" oninput="regItem(' + i + ',\'discConv\',this.value)">' : '') + '</td>'
       + '<td><select onchange="regPapel(' + i + ',this.value)"><option' + (it.papel === 'Convocação' ? ' selected' : '') + '>Convocação</option><option' + (it.papel === 'Complementar' ? ' selected' : '') + '>Complementar</option></select></td>'
