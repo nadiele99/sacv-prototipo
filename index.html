@@ -4793,6 +4793,7 @@ function vnPdf(){
 }
 function vnBaixar(){ vnPdf().then(function(doc){ doc.save('vagas_nao_utilizadas_' + lotTipo.toLowerCase().normalize('NFD').split('').filter(function(c){ return c < '̀' || c > 'ͯ'; }).join('') + '.pdf'); }).catch(function(e){ alert(e.message); }); }
 buildVagasNuScreens();
+showScreen();
 </script>
 </body>
 </html>
