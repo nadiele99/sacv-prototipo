@@ -4380,7 +4380,7 @@ function buildLotScreens(){
       + '<div class="note">A lotação é feita primeiro no SILS e depois registrada aqui no SACV; o servidor precisa ter cadastro ativo no SILS. Os dados do servidor podem ser <b>informados manualmente</b> ou <b>vir do Admissional</b>. Gerente e Analista registram, baixam relatórios e consultam; o Gerente também consulta o <b>histórico</b> (quem registrou, alterou e cancelou).</div>'
       + '<div id="lotTabs' + s + '" style="margin-bottom:12px;"></div><div id="lotRef' + s + '"></div><div id="lotKpi' + s + '"></div><div id="lotMuns' + s + '"></div></div></div>';
     var det = '<div class="card"><div class="title-band"><span id="lotMunTitulo' + s + '">Lotações</span> <span class="tag">RF23 · RF24 · RF28</span></div><div class="body">'
-      + '<div id="lotRefD' + s + '"></div><div id="lotMunResumo' + s + '" style="display:flex;gap:12px;margin-bottom:14px;"></div>'
+      + '<div id="lotRefD' + s + '"></div><div style="display:flex;justify-content:flex-end;margin-bottom:10px;"><button class="btn btn-navy" onclick="abrirLotarServidor()">+ Lotar servidor</button></div><div id="lotMunResumo' + s + '" style="display:flex;gap:12px;margin-bottom:14px;"></div>'
       + '<div class="lot-filtros"><select id="lotFiltro' + s + '" onchange="renderLotMun()"><option value="">Todas as vagas</option><option value="Disponível">Disponíveis</option><option value="Parcial">Parcialmente lotadas</option><option value="Preenchida">Preenchidas</option></select><input id="lotBusca' + s + '" placeholder="Buscar por escola, disciplina ou servidor" oninput="renderLotMun()"><span style="flex:1"></span><button class="btn btn-navy" onclick="lotBaixar(\'mun\')">⬇ Baixar relatório PDF (preenchidas e disponíveis)</button></div>'
       + '<table><thead><tr><th>Nº da carga</th><th>Escola · turno · ensino</th><th>Disciplina</th><th>Horas</th><th>Horas lotadas / que faltam</th><th>Situação</th><th>Servidores lotados</th><th></th></tr></thead><tbody id="lotMunBody' + s + '"></tbody></table>'
       + '<div style="margin-top:16px;"><button class="btn btn-outline" onclick="go(\'LT' + s + '\')">← Voltar aos municípios</button></div></div></div>';
@@ -4452,7 +4452,7 @@ function renderLotMun(){
     var servs = lotsDaVaga(x, true).map(function(l){ return blocoLot(l, x); }).join('') || '—';
     var podeLotar = sd > 0 && !(x.integral && u > 0) && (!x.ponta || x.tipo === 'Indígena');
     return '<tr><td>' + x.cod + '</td><td>' + x.esc + '<div style="font-size:11.5px;color:var(--muted);">' + x.turno + ' · ' + x.ensino + '</div></td><td>' + x.disc + extra + '</td><td>' + x.ch + 'h</td><td>Lotadas: ' + u + 'h<br>' + (sd > 0 ? '<b>Faltam: ' + sd + 'h</b>' : 'Completa') + '</td><td>' + badge + '</td><td>' + servs + '</td>'
-      + '<td>' + (podeLotar ? '<button class="btn btn-navy" style="padding:6px 12px;font-size:12px;" onclick="abrirLotar(' + x.id + ')">Lotar servidor' + (u > 0 ? ' (faltam ' + sd + 'h)' : '') + '</button>' : '') + '</td></tr>';
+      + '<td>' + (podeLotar ? '<button class="btn btn-navy" style="padding:6px 12px;font-size:12px;" onclick="abrirLotar(' + x.id + ')">Lotar nesta carga' + (u > 0 ? ' (faltam ' + sd + 'h)' : '') + '</button>' : '') + '</td></tr>';
   }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma vaga encontrada.</td></tr>';
 }
 
@@ -4520,13 +4520,14 @@ function lotBaixar(escopo){
 
 /* ---------- Registrar / corrigir lotação (tela cheia) ---------- */
 function novoReg(vagaId){
-  var v = vagaById(vagaId);
+  var v = vagaId ? vagaById(vagaId) : null;
   return {id:null, origem:'Admissional', sils:false, erros:[],
-    s:{nome:'', cpf:'', matTemp:'', matDef:'', vinculo:'6 - Processo seletivo', apres:'2026-12-14', discConv:v.disc},
-    ini:'2026-12-15', fim:'2026-12-31', contrato:v.ch, obs:'',
-    itens:[{vagaId:v.id, horas:0, discConv:v.disc, papel:'Convocação', outra:false}]};
+    s:{nome:'', cpf:'', matTemp:'', matDef:'', vinculo:'6 - Processo seletivo', apres:'2026-12-14', discConv:(v ? v.disc : '')},
+    ini:'2026-12-15', fim:'2026-12-31', contrato:(v ? v.ch : ''), obs:'',
+    itens:(v ? [{vagaId:v.id, horas:0, discConv:v.disc, papel:'Convocação', outra:false}] : [])};
 }
 function abrirLotar(vagaId){ reg = novoReg(vagaId); go('LR' + lotSfx()); }
+function abrirLotarServidor(){ reg = novoReg(null); go('LR' + lotSfx()); }
 function abrirCorrigir(lotId){
   var l = lotById(lotId);
   reg = {id:l.id, origem:l.origem, sils:true, erros:[], s:JSON.parse(JSON.stringify(l.s)), ini:l.ini, fim:l.fim, contrato:l.contrato, obs:l.obs,
@@ -4562,13 +4563,13 @@ function regRemover(i){ reg.itens.splice(i, 1); if (!reg.itens.some(function(x){
 function regAdicionar(){
   var sel = document.getElementById('regAddSel' + lotSfx()); if (!sel || !sel.value) return;
   var v = vagaById(parseInt(sel.value, 10));
-  reg.itens.push({vagaId:v.id, horas:0, discConv:v.disc, papel:'Complementar', outra:false});
+  reg.itens.push({vagaId:v.id, horas:0, discConv:v.disc, papel:(reg.itens.length ? 'Complementar' : 'Convocação'), outra:false});
   renderReg();
 }
 function inp(label, id, val, extra){ return '<div class="field"><label>' + label + '</label><input id="' + id + '" value="' + String(val == null ? '' : val).replace(/"/g, '&quot;') + '" ' + (extra || '') + '></div>'; }
 function renderReg(){
   var s = lotSfx(), box = document.getElementById('lotReg' + s); if (!box || !reg) return;
-  var primeira = vagaById(reg.itens[0].vagaId);
+  var primeira = reg.itens.length ? vagaById(reg.itens[0].vagaId) : {mun:lotMunAtual, tipo:lotTipo};
   document.getElementById('lotRegTitulo' + s).textContent = reg.id ? 'Corrigir lotação ' + lotById(reg.id).n : 'Registrar lotação';
   document.getElementById('lotCrumbR' + s).textContent = primeira.mun;
   var sv = reg.s, h = '';
@@ -4594,11 +4595,12 @@ function renderReg(){
       + '<td><select onchange="regPapel(' + i + ',this.value)"><option' + (it.papel === 'Convocação' ? ' selected' : '') + '>Convocação</option><option' + (it.papel === 'Complementar' ? ' selected' : '') + '>Complementar</option></select></td>'
       + '<td>' + (reg.itens.length > 1 ? '<button class="btn btn-outline" style="padding:5px 10px;font-size:12px;" onclick="regRemover(' + i + ')">Remover</button>' : '') + '</td></tr>';
   });
+  if (!reg.itens.length) h += '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:16px;">Nenhuma carga escolhida. Escolha abaixo a(s) carga(s) do município em que o servidor será lotado.</td></tr>';
   h += '</tbody></table>';
   var ja = reg.itens.map(function(x){ return x.vagaId; });
   var opc = vagasLot.filter(function(v){ return v.mun === primeira.mun && v.tipo === primeira.tipo && ja.indexOf(v.id) < 0 && saldoVaga(v, reg.id) > 0 && !(v.integral && usadas(v, reg.id) > 0); });
   var tot = 0; reg.itens.forEach(function(x){ tot += x.horas; });
-  h += '<div class="lot-add"><select id="regAddSel' + s + '"><option value="">Adicionar outra carga…</option>' + opc.map(function(v){ return '<option value="' + v.id + '">' + v.esc + ' · ' + v.disc + ' · ' + saldoVaga(v, reg.id) + 'h livres' + (v.ponta ? ' (abaixo do corte)' : '') + '</option>'; }).join('') + '</select><button class="btn btn-outline" onclick="regAdicionar()">+ Adicionar carga</button></div>';
+  h += '<div class="lot-add"><select id="regAddSel' + s + '"><option value="">' + (reg.itens.length ? 'Adicionar outra carga…' : 'Escolher a carga…') + '</option>' + opc.map(function(v){ return '<option value="' + v.id + '">' + v.esc + ' · ' + v.disc + ' · ' + saldoVaga(v, reg.id) + 'h livres' + (v.ponta ? ' (abaixo do corte)' : '') + '</option>'; }).join('') + '</select><button class="btn btn-outline" onclick="regAdicionar()">' + (reg.itens.length ? '+ Adicionar carga' : '+ Escolher carga') + '</button></div>';
   h += '<div class="note">A carga horária segue a vaga. <b>Dividir a vaga</b>: lote só parte das horas (ex.: 20h de 40h) e outro servidor fica com o resto. <b>Compartilhar</b>: adicione a carga de outra escola. <b>Indígena</b>: some as cargas pequenas da mesma área e marque a da convocação. <b>Reversão</b>: escolha "Outra disciplina" quando o professor for convocado por disciplina diferente da vaga.</div>';
   h += '<div class="lot-sec">3. Dados da lotação</div>';
   h += '<div class="lot-grid">' + inp('Início da lotação *', 'rgIni', reg.ini, 'type="date" onchange="regTop(\'ini\',this.value)"') + inp('Fim da lotação *', 'rgFim', reg.fim, 'type="date" onchange="regTop(\'fim\',this.value)"') + '</div>';
@@ -4624,7 +4626,7 @@ function regSalvar(){
     if (v.integral && lotsDaVaga(v).some(function(l){ return l.id !== reg.id; })) e.push(rot + ' é de escola integral e já tem um professor.');
     if (it.papel === 'Convocação') conv++;
   });
-  if (conv !== 1) e.push('Marque exatamente uma carga como "Convocação".');
+  if (!reg.itens.length) e.push('Escolha ao menos uma carga para lotar o servidor.'); else if (conv !== 1) e.push('Marque exatamente uma carga como "Convocação".');
   reg.erros = e;
   if (e.length){ renderReg(); window.scrollTo(0, 0); return; }
   var agora = hojeBR(), l;
