@@ -4522,7 +4522,7 @@ function lotBaixar(escopo){
 function novoReg(vagaId){
   var v = vagaId ? vagaById(vagaId) : null;
   return {id:null, origem:'Admissional', sils:false, erros:[],
-    s:{nome:'', cpf:'', matTemp:'', matDef:'', vinculo:'6 - Processo seletivo', apres:'2026-12-14', discConv:(v ? v.disc : '')},
+    s:{nome:'', cpf:'', matTemp:'', matDef:'', vinculo:'6 - Processo seletivo', apres:'2026-12-14', discConv:''},
     ini:'2026-12-15', fim:'2026-12-31', contrato:'', obs:'',
     itens:(v ? [{vagaId:v.id, horas:0, discConv:v.disc, papel:'Convocação', outra:false}] : [])};
 }
@@ -4580,6 +4580,7 @@ function renderReg(){
   h += '<div class="note" style="margin-bottom:12px;">Hoje o Admissional entrega <b>nome</b> e <b>CPF</b> (ficha funcional do candidato). Matrícula, vínculo, data de apresentação e disciplina da convocação virão do Admissional no futuro; até lá são <b>complemento manual</b>. Todos os campos continuam editáveis.</div>';
   h += '<div class="lot-grid">' + inp('Nome do servidor *' + OA, 'rgNome', sv.nome, 'oninput="regSet(\'nome\',this.value)"') + inp('CPF *' + OA, 'rgCpf', sv.cpf, 'placeholder="000.000.000-00" oninput="regSet(\'cpf\',this.value)"') + '</div>';
   h += '<div class="lot-grid">' + inp('Matrícula temporária (sequencial do cadastro)' + OM, 'rgMt', sv.matTemp, 'placeholder="01.000000-01" oninput="regSet(\'matTemp\',this.value)"') + inp('Matrícula definitiva (quando houver)' + OM, 'rgMd', sv.matDef, 'placeholder="preencher quando o servidor receber" oninput="regSet(\'matDef\',this.value)"') + '</div>';
+  h += '<div class="lot-grid">' + inp('Disciplina da convocação *' + OM, 'rgDc', sv.discConv, 'placeholder="disciplina pela qual foi convocado" oninput="regSet(\'discConv\',this.value)"') + '</div>';
   h += '<div class="lot-grid"><div class="field"><label>Vínculo' + OM + '</label><select onchange="regSet(\'vinculo\',this.value)">' + ['6 - Processo seletivo','Efetivo (concurso)','Administrativo'].map(function(o){ return '<option' + (sv.vinculo === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></div>' + inp('Data de apresentação' + OM, 'rgAp', sv.apres, 'type="date" onchange="regSet(\'apres\',this.value)"') + '</div>';
   h += '<div class="note" style="margin-top:4px;">Todo servidor tem matrícula ao ser lotado: a temporária já vem com o cadastro do SILS. Quando ele ganhar a definitiva, o analista volta aqui (Corrigir) e preenche. O cargo só aparece depois da matrícula definitiva.</div>';
   h += '<label class="lot-check"><input type="checkbox" ' + (reg.sils ? 'checked' : '') + ' onchange="regTop(\'sils\',this.checked)" style="width:auto;"> Confirmo que o servidor tem cadastro ativo no SILS *</label>';
@@ -4614,6 +4615,7 @@ function regSalvar(){
   if (!sv.nome.trim()) e.push('Informe o nome do servidor.');
   if (String(sv.cpf).replace(/\D/g, '').length !== 11) e.push('Informe o CPF com 11 dígitos.');
   if (!String(sv.matTemp).trim() && !String(sv.matDef).trim()) e.push('Informe a matrícula (temporária ou definitiva).');
+  if (!String(sv.discConv || '').trim()) e.push('Informe a disciplina da convocação do servidor (vem do Admissional).');
   if (!reg.sils) e.push('Confirme que o servidor tem cadastro ativo no SILS.');
   if (!reg.ini || !reg.fim) e.push('Informe o início e o fim da lotação.');
   if (!(parseInt(reg.contrato, 10) > 0)) e.push('Informe as horas do contrato.');
