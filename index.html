@@ -4523,7 +4523,7 @@ function novoReg(vagaId){
   var v = vagaId ? vagaById(vagaId) : null;
   return {id:null, origem:'Admissional', sils:false, erros:[],
     s:{nome:'', cpf:'', matTemp:'', matDef:'', vinculo:'6 - Processo seletivo', apres:'2026-12-14', discConv:(v ? v.disc : '')},
-    ini:'2026-12-15', fim:'2026-12-31', contrato:(v ? v.ch : ''), obs:'',
+    ini:'2026-12-15', fim:'2026-12-31', contrato:'', obs:'',
     itens:(v ? [{vagaId:v.id, horas:0, discConv:v.disc, papel:'Convocação', outra:false}] : [])};
 }
 function abrirLotar(vagaId){ reg = novoReg(vagaId); go('LR' + lotSfx()); }
