@@ -4536,7 +4536,16 @@ function abrirCorrigir(lotId){
 function regSet(k, v){ reg.s[k] = v; }
 function regTop(k, v){ reg[k] = v; }
 function regRestTxt(i){ var it = reg.itens[i], v = vagaById(it.vagaId), r = saldoVaga(v, reg.id) - it.horas; return r < 0 ? '<span style="color:var(--red-dark);font-weight:600;">Passa do disponível em ' + (-r) + 'h</span>' : (r === 0 ? '<span style="color:var(--green-dark);font-weight:600;">Completa a vaga</span>' : '<b>Após esta lotação: faltam ' + r + 'h</b>'); }
-function regItem(i, k, v){ reg.itens[i][k] = k === 'horas' ? (parseInt(v, 10) || 0) : v; if (k === 'horas'){ var el = document.getElementById('regRest' + i); if (el) el.innerHTML = regRestTxt(i); } }
+function regTotTxt(){ var t = 0; reg.itens.forEach(function(x){ t += x.horas; }); return 'Total da carga: ' + t + 'h' + (reg.itens.length > 1 ? ' (' + reg.itens.map(function(x){ return x.horas + 'h'; }).join(' + ') + ')' : ''); }
+function regItem(i, k, v){
+  var it = reg.itens[i];
+  if (k !== 'horas'){ it[k] = v; return; }
+  var sd = saldoVaga(vagaById(it.vagaId), reg.id), n = parseInt(v, 10) || 0;
+  if (n > sd){ n = sd; var inp = document.querySelector('#lotReg' + lotSfx() + ' tbody tr:nth-child(' + (i + 1) + ') input[type=number]'); if (inp) inp.value = n; }
+  it.horas = n;
+  var el = document.getElementById('regRest' + i); if (el) el.innerHTML = regRestTxt(i);
+  var tt = document.getElementById('regTot'); if (tt) tt.textContent = regTotTxt();
+}
 function regOrigem(o){ reg.origem = o; renderReg(); }
 function regAdm(i){
   if (i === '') return;
@@ -4576,7 +4585,7 @@ function renderReg(){
     var v = vagaById(it.vagaId), sd = saldoVaga(v, reg.id);
     h += '<tr><td><b>' + v.mun + '</b> · ' + v.esc + '<div style="font-size:12px;color:var(--muted);">' + v.disc + ' · Tipo ' + TIPO_LBL[v.tipo] + (v.integral ? ' · escola integral' : '') + '</div></td>'
       + '<td><div>Carga: ' + v.ch + 'h</div><div>Disponível: ' + sd + 'h</div><div id="regRest' + i + '" style="margin-top:4px;font-size:12px;">' + regRestTxt(i) + '</div></td>'
-      + '<td><input type="number" min="1" value="' + it.horas + '" style="width:70px;" oninput="regItem(' + i + ',\'horas\',this.value)"></td>'
+      + '<td><input type="number" min="1" max="' + sd + '" value="' + it.horas + '" style="width:70px;" oninput="regItem(' + i + ',\'horas\',this.value)"></td>'
       + '<td><select onchange="regDisc(' + i + ',this.value)"><option value="' + v.disc + '"' + (!it.outra ? ' selected' : '') + '>' + v.disc + ' (a da vaga)</option><option value="__outra"' + (it.outra ? ' selected' : '') + '>Outra disciplina (reversão)</option></select>' + (it.outra ? '<input placeholder="Disciplina pela qual foi convocado" value="' + it.discConv.replace(/"/g, '&quot;') + '" style="margin-top:6px;" oninput="regItem(' + i + ',\'discConv\',this.value)">' : '') + '</td>'
       + '<td><select onchange="regPapel(' + i + ',this.value)"><option' + (it.papel === 'Convocação' ? ' selected' : '') + '>Convocação</option><option' + (it.papel === 'Complementar' ? ' selected' : '') + '>Complementar</option></select></td>'
       + '<td>' + (reg.itens.length > 1 ? '<button class="btn btn-outline" style="padding:5px 10px;font-size:12px;" onclick="regRemover(' + i + ')">Remover</button>' : '') + '</td></tr>';
@@ -4585,7 +4594,7 @@ function renderReg(){
   var ja = reg.itens.map(function(x){ return x.vagaId; });
   var opc = vagasLot.filter(function(v){ return v.mun === primeira.mun && v.tipo === primeira.tipo && ja.indexOf(v.id) < 0 && saldoVaga(v, reg.id) > 0 && !(v.integral && usadas(v, reg.id) > 0); });
   var tot = 0; reg.itens.forEach(function(x){ tot += x.horas; });
-  h += '<div class="lot-add"><select id="regAddSel' + s + '"><option value="">Adicionar outra carga…</option>' + opc.map(function(v){ return '<option value="' + v.id + '">' + v.esc + ' · ' + v.disc + ' · ' + saldoVaga(v, reg.id) + 'h livres' + (v.ponta ? ' (abaixo do corte)' : '') + '</option>'; }).join('') + '</select><button class="btn btn-outline" onclick="regAdicionar()">+ Adicionar carga</button><span style="flex:1"></span><b>Total da carga: ' + tot + 'h</b></div>';
+  h += '<div class="lot-add"><select id="regAddSel' + s + '"><option value="">Adicionar outra carga…</option>' + opc.map(function(v){ return '<option value="' + v.id + '">' + v.esc + ' · ' + v.disc + ' · ' + saldoVaga(v, reg.id) + 'h livres' + (v.ponta ? ' (abaixo do corte)' : '') + '</option>'; }).join('') + '</select><button class="btn btn-outline" onclick="regAdicionar()">+ Adicionar carga</button><span style="flex:1"></span><b id="regTot">' + regTotTxt() + '</b></div>';
   h += '<div class="note">A carga horária segue a vaga. <b>Dividir a vaga</b>: lote só parte das horas (ex.: 20h de 40h) e outro servidor fica com o resto. <b>Compartilhar</b>: adicione a carga de outra escola. <b>Indígena</b>: some as cargas pequenas da mesma área e marque a da convocação. <b>Reversão</b>: escolha "Outra disciplina" quando o professor for convocado por disciplina diferente da vaga.</div>';
   h += '<div class="lot-sec">3. Dados da lotação</div>';
   h += '<div class="lot-grid">' + inp('Início da lotação *', 'rgIni', reg.ini, 'type="date" onchange="regTop(\'ini\',this.value)"') + inp('Fim da lotação *', 'rgFim', reg.fim, 'type="date" onchange="regTop(\'fim\',this.value)"') + '</div>';
