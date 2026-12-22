@@ -3486,7 +3486,7 @@ function renderPainelG4(){
       <div style="display:flex;align-items:center;gap:10px;">
         ${m.reeditado ? '<span class="badge" style="background:#FCE4D6;color:#C0392B;"><i data-lucide="undo-2" class="lucide-ic"></i> Reeditado</span>' : ''}
         ${statusBadge}
-        <button class="btn btn-outline">Baixar relatório</button>
+        <button class="btn btn-outline"><i data-lucide="download" class="lucide-ic"></i> Baixar relatório</button>
         <button class="btn btn-outline" ${travado ? 'disabled style="opacity:.6;cursor:not-allowed;"' : ''} onclick="abrirRevisaoMunicipio('${m.nome}')">Revisar</button>
       </div>
     </div>`;
@@ -3509,7 +3509,7 @@ function renderPainelG4(){
       relWrap.innerHTML = '';
     } else {
       const habilitadoConsolidar = pronto;
-      const relatorioFinalBtn = '<button class="btn btn-outline">Baixar relatório final (todos os municípios)</button>';
+      const relatorioFinalBtn = '<button class="btn btn-outline"><i data-lucide="download" class="lucide-ic"></i> Baixar relatório final</button>';
       relWrap.innerHTML = relatorioFinalBtn +
         '<button class="btn btn-navy" id="g4BtnConsolidar" onclick="openModal(\'validar\')" ' +
         (habilitadoConsolidar ? '' : 'disabled') + ' style="' +
@@ -4381,7 +4381,7 @@ function buildLotScreens(){
       + '<div id="lotTabs' + s + '" style="margin-bottom:12px;"></div><div id="lotRef' + s + '"></div><div id="lotKpi' + s + '"></div><div id="lotMuns' + s + '"></div></div></div>';
     var det = '<div class="card"><div class="title-band"><span id="lotMunTitulo' + s + '">Lotações</span> <span class="tag">RF23 · RF24 · RF28</span></div><div class="body">'
       + '<div id="lotRefD' + s + '"></div><div style="display:flex;justify-content:flex-end;margin-bottom:10px;"><button class="btn btn-navy" onclick="abrirLotarServidor()">+ Lotar servidor</button></div><div id="lotMunResumo' + s + '" style="display:flex;gap:12px;margin-bottom:14px;"></div>'
-      + '<div class="lot-filtros"><select id="lotFiltro' + s + '" onchange="renderLotMun()"><option value="">Todas as vagas</option><option value="Disponível">Disponíveis</option><option value="Parcial">Parcialmente lotadas</option><option value="Preenchida">Preenchidas</option></select><input id="lotBusca' + s + '" placeholder="Buscar por escola, disciplina ou servidor" oninput="renderLotMun()"><span style="flex:1"></span><button class="btn btn-navy" onclick="lotBaixar(\'mun\')">⬇ Baixar relatório PDF (preenchidas e disponíveis)</button></div>'
+      + '<div class="lot-filtros"><select id="lotFiltro' + s + '" onchange="renderLotMun()"><option value="">Todas as vagas</option><option value="Disponível">Disponíveis</option><option value="Parcial">Parcialmente lotadas</option><option value="Preenchida">Preenchidas</option></select><input id="lotBusca' + s + '" placeholder="Buscar por escola, disciplina ou servidor" oninput="renderLotMun()"><span style="flex:1"></span><button class="btn btn-navy" onclick="lotBaixar(\'mun\')"><i data-lucide="download" class="lucide-ic"></i> Baixar relatório PDF</button></div>'
       + '<table><thead><tr><th>Nº da carga</th><th>Escola · turno · ensino</th><th>Disciplina</th><th>Horas</th><th>Horas lotadas / que faltam</th><th>Situação</th><th>Servidores lotados</th><th></th></tr></thead><tbody id="lotMunBody' + s + '"></tbody></table>'
       + '<div style="margin-top:16px;"><button class="btn btn-outline" onclick="go(\'LT' + s + '\')">← Voltar aos municípios</button></div></div></div>';
     var rg = '<div class="card"><div class="title-band"><span id="lotRegTitulo' + s + '">Registrar lotação</span> <span class="tag">RF23</span></div><div class="body"><div id="lotReg' + s + '"></div></div></div>';
@@ -4406,7 +4406,7 @@ function renderLotacoes(){
   }).join('') + '</div>';
   document.getElementById('lotRef' + s).innerHTML = lotRef();
   var dv = vagasLot.filter(function(x){ return x.tipo === lotTipo && contavel(x); }), c = contagens(dv);
-  document.getElementById('lotKpi' + s).innerHTML = '<div style="display:flex;gap:12px;align-items:stretch;margin-bottom:12px;">' + kpiBox(c.total, 'Vagas do Tipo ' + TIPO_LBL[lotTipo], 'var(--navy-700)') + kpiBox(c.pre, 'Preenchidas (horas completas)', 'var(--green-dark)') + kpiBox(c.par, 'Parcialmente lotadas', '#8A6100') + kpiBox(c.dis, 'Disponíveis (sem lotação)', 'var(--navy-700)') + '</div><div style="display:flex;justify-content:flex-end;margin:0 0 16px;"><button class="btn btn-navy" onclick="lotBaixar(\'geral\')">⬇ Baixar relatório PDF (preenchidas)</button></div>';
+  document.getElementById('lotKpi' + s).innerHTML = '<div style="display:flex;gap:12px;align-items:stretch;margin-bottom:12px;">' + kpiBox(c.total, 'Vagas do Tipo ' + TIPO_LBL[lotTipo], 'var(--navy-700)') + kpiBox(c.pre, 'Preenchidas (horas completas)', 'var(--green-dark)') + kpiBox(c.par, 'Parcialmente lotadas', '#8A6100') + kpiBox(c.dis, 'Disponíveis (sem lotação)', 'var(--navy-700)') + '</div><div style="display:flex;justify-content:flex-end;margin:0 0 16px;"><button class="btn btn-navy" onclick="lotBaixar(\'geral\')"><i data-lucide="download" class="lucide-ic"></i> Baixar relatório PDF</button></div>';
   var todas = vagasLot.filter(function(x){ return x.tipo === lotTipo; });
   var muns = todas.map(function(x){ return x.mun; }).filter(function(m, i, arr){ return arr.indexOf(m) === i; });
   box.innerHTML = muns.map(function(m){
@@ -4704,7 +4704,7 @@ function verComprovante(id, novo){
     + '<div style="' + tit + '">Lotação</div><table class="comp-tbl">' + rows(c.lot) + '</table>'
     + '<div style="' + tit + '">Carga horária</div><table class="comp-tbl"><thead><tr><td><b>Nº da carga</b></td><td><b>Escola</b></td><td><b>Turno</b></td><td><b>Disciplina</b></td><td><b>Papel</b></td><td><b>Horas</b></td></tr></thead><tbody>' + cg + '</tbody></table>'
     + '<div style="font-size:11.5px;color:var(--muted);margin-top:12px;">Modelo baseado na tela "Consulta Lotação Servidor" do SILS. CPF mascarado.</div></div>'
-    + '<div class="actions" style="margin-top:16px;"><button class="btn btn-outline" onclick="closeModal()">Fechar</button><button class="btn btn-outline" onclick="compPdf(' + id + ')">Baixar PDF</button><button class="btn btn-navy" onclick="window.print()">Imprimir</button></div>';
+    + '<div class="actions" style="margin-top:16px;"><button class="btn btn-outline" onclick="closeModal()">Fechar</button><button class="btn btn-outline" onclick="compPdf(' + id + ')"><i data-lucide="download" class="lucide-ic"></i> Baixar PDF</button><button class="btn btn-navy" onclick="window.print()">Imprimir</button></div>';
   document.getElementById('overlay').classList.add('show');
 }
 function compPdf(id){
@@ -4771,7 +4771,7 @@ function buildVagasNuScreens(){
     + '<div class="note">Conforme o Admissional nomeia, ele informa ao SACV, por API, quais vagas foram <b>preenchidas</b> e quais <b>não</b>, com o <b>motivo</b>. As vagas não utilizadas <b>permanecem no banco de cargas</b>, e o motivo evita sinalizar de novo uma vaga sem candidato. Gerente e Analista podem consultar e baixar o relatório.</div>'
     + '<div id="vnTabs'+s+'" style="margin-bottom:12px;"></div><div id="vnRef'+s+'"></div>'
     + '<div id="vnKpi'+s+'" style="display:flex;gap:12px;margin-bottom:16px;"></div>'
-    + '<div class="lot-filtros"><input id="vnBusca'+s+'" placeholder="Buscar por escola ou disciplina" oninput="renderVagasNu()"><select id="vnMun'+s+'" onchange="renderVagasNu()"><option value="">Município: todos</option>'+muns.map(m=>'<option>'+m+'</option>').join('')+'</select><select id="vnMot'+s+'" onchange="renderVagasNu()"><option value="">Motivo: todos</option><option>Sem candidato no banco</option><option>Convocado não assumiu</option><option>Convocado desistiu</option></select><span style="flex:1"></span><button class="btn btn-navy" onclick="vnBaixar()">⬇ Baixar relatório PDF (todas as não utilizadas)</button></div>'
+    + '<div class="lot-filtros"><input id="vnBusca'+s+'" placeholder="Buscar por escola ou disciplina" oninput="renderVagasNu()"><select id="vnMun'+s+'" onchange="renderVagasNu()"><option value="">Município: todos</option>'+muns.map(m=>'<option>'+m+'</option>').join('')+'</select><select id="vnMot'+s+'" onchange="renderVagasNu()"><option value="">Motivo: todos</option><option>Sem candidato no banco</option><option>Convocado não assumiu</option><option>Convocado desistiu</option></select><span style="flex:1"></span><button class="btn btn-navy" onclick="vnBaixar()"><i data-lucide="download" class="lucide-ic"></i> Baixar relatório PDF</button></div>'
     + '<table><thead><tr><th>Município</th><th>Escola</th><th>Disciplina</th><th>CH</th><th>Situação</th><th>Motivo informado</th><th>Informado pelo Admissional em</th></tr></thead><tbody id="vnBody'+s+'"></tbody></table>'
     + '</div></div></div><div class="footer"><div class="grad"></div><div class="in"><div class="brandline">SEDUC AM · GELOT</div><div>Manaus – AM</div></div><div class="bottom">SEDUC AM | Protótipo de fluxo — 2026</div></div></div></div>';
     w.insertAdjacentHTML('beforeend', '<div class="screen" id="scr-VN'+s+'">'+html+'</div>');
