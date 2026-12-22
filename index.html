@@ -720,7 +720,7 @@ svg.lucide{stroke-width:2;}
           O sistema importa a base extraída do SILS, organiza por município e guia você · Analista GELOT ·
           na conferência de cada carga até o fechamento e envio para validação da Gerência.
         </p>
-        <button class="btn btn-navy" onclick="go('A1')">Começar &nbsp;→</button>
+        <button class="btn btn-navy" onclick="go('A1')">Começar <i data-lucide="arrow-right" class="lucide-ic"></i></button>
       </div>
     </div>
   </div>
@@ -909,8 +909,8 @@ svg.lucide{stroke-width:2;}
                 <div class="table-pagination tc-footer"><span>Página 1 de 1</span><div class="table-pagination-btns"><button class="icon-btn" disabled><i data-lucide="chevron-left" class="lucide-ic"></i> Anterior</button><button class="icon-btn" disabled>Próxima <i data-lucide="chevron-right" class="lucide-ic"></i></button></div></div></div>
                 <div class="note warn" id="cargasPendNote"></div>
                 <div class="actions-row between">
-                  <button class="btn btn-outline" onclick="go('A1')">← Voltar ao painel</button>
-                  <button class="btn btn-navy" id="btnIrResumo" onclick="switchTab('resumo')">Ir para o Resumo →</button>
+                  <button class="btn btn-outline" onclick="go('A1')"><i data-lucide="arrow-left" class="lucide-ic"></i> Voltar ao painel</button>
+                  <button class="btn btn-navy" id="btnIrResumo" onclick="switchTab('resumo')">Ir para o Resumo <i data-lucide="arrow-right" class="lucide-ic"></i></button>
                 </div>
               </div>
 
@@ -924,7 +924,7 @@ svg.lucide{stroke-width:2;}
                 <div id="resumoBody"></div>
                 <div class="note warn" id="closeGateNote"></div>
                 <div class="actions-row between">
-                  <button class="btn btn-outline" onclick="switchTab('cargas')">← Voltar às cargas</button>
+                  <button class="btn btn-outline" onclick="switchTab('cargas')"><i data-lucide="arrow-left" class="lucide-ic"></i> Voltar às cargas</button>
                   <button class="btn btn-outline" id="btnFechar" disabled style="opacity:.5;cursor:not-allowed;" onclick="openModal('fechar')">Fechar análise do município</button>
                 </div>
               </div>
@@ -1090,7 +1090,7 @@ svg.lucide{stroke-width:2;}
               <div class="legend" id="g1DadosNota" style="display:none;">Dados de exemplo · em produção, cada ciclo mostraria sua própria lista de municípios; este wireframe reaproveita a mesma lista ilustrativa para qualquer ciclo selecionado.</div>
               <div class="note" id="g1BaseNota" style="display:none;"></div>
               <div class="actions-row end">
-                <button class="btn btn-navy" id="g1BtnRevisar" onclick="go('G4')">Revisar municípios analisados →</button>
+                <button class="btn btn-navy" id="g1BtnRevisar" onclick="go('G4')">Revisar municípios analisados <i data-lucide="arrow-right" class="lucide-ic"></i></button>
               </div>
               <div id="g1ZonaRisco" style="margin-top:22px;padding-top:16px;border-top:1px dashed var(--gray-200);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
                 <div>
@@ -1152,7 +1152,7 @@ svg.lucide{stroke-width:2;}
               </div>
               <div class="table-pagination"><span>Página 1 de 1</span><div class="table-pagination-btns"><button class="icon-btn" disabled><i data-lucide="chevron-left" class="lucide-ic"></i> Anterior</button><button class="icon-btn" disabled>Próxima <i data-lucide="chevron-right" class="lucide-ic"></i></button></div></div>
               <div class="actions-row between">
-                <button class="btn btn-outline" onclick="go('G4')">← Voltar sem decidir</button>
+                <button class="btn btn-outline" onclick="go('G4')"><i data-lucide="arrow-left" class="lucide-ic"></i> Voltar sem decidir</button>
                 <div style="display:flex;gap:10px;">
                   <button class="btn btn-outline" id="g2BtnReprovar" style="border-color:#B7791F;color:#B7791F;" onclick="openReprovarMunicipio()"><i data-lucide="undo-2" class="lucide-ic"></i> Devolver</button>
                   <button class="btn btn-navy" id="g2BtnAprovar" onclick="aprovarMunicipioG2()"><i data-lucide="check" class="lucide-ic"></i> Aprovar</button>
@@ -1200,7 +1200,7 @@ svg.lucide{stroke-width:2;}
               </div>
               <div class="legend">Protótipo de baixa fidelidade: municípios, comunidades e quantidades são exemplos, no formato do relatório que a GELOT envia hoje ao GAAS. O arquivo extraído deve ser enviado manualmente à Gerente Superior, fora do SACV (RN028).</div>
               <div class="actions-row between" style="margin-top:18px;">
-                <button class="btn btn-outline" onclick="go('G4')">← Voltar à revisão</button>
+                <button class="btn btn-outline" onclick="go('G4')"><i data-lucide="arrow-left" class="lucide-ic"></i> Voltar à revisão</button>
                 <button class="btn btn-navy" id="gcBtnExtrair" onclick="extrairRelatorioFinal()"><i data-lucide="download" class="lucide-ic"></i> Extrair relatório final</button>
               </div>
             </div>
@@ -1233,7 +1233,7 @@ svg.lucide{stroke-width:2;}
               <div class="muni-list" id="g4MuniList"></div>
               <div class="legend" id="g4DadosNota" style="display:none;">Protótipo de baixa fidelidade: nomes, analistas e cargas são fictícios, mas a lista mostra os municípios do ciclo (fechados, em análise e não reivindicados), no mesmo total do KPI "municípios fechados no ciclo". Nota de prototipagem: em regra (RN039/RF029), "Baixar relatório final" só apareceria quando todos os municípios estivessem fechados · por enquanto, para facilitar testar o fluxo, ele fica sempre disponível aqui.</div>
               <div class="actions-row between" style="margin-top:18px;">
-                <button class="btn btn-outline" onclick="go('G1')">← Voltar ao painel do ciclo</button>
+                <button class="btn btn-outline" onclick="go('G1')"><i data-lucide="arrow-left" class="lucide-ic"></i> Voltar ao painel do ciclo</button>
                 <div style="display:flex;gap:10px;" id="g4BtnRelatorioFinalWrap">
                   <button class="btn btn-navy" id="g4BtnConsolidar" onclick="openModal('validar')">Consolidado final</button>
                 </div>
@@ -1652,7 +1652,7 @@ function avaliarCargas(){
     const faltam = OBRIG.filter(o => f[o[0]] === undefined || f[o[0]] === null || String(f[o[0]]).trim() === '').map(o => o[1]);
     const o = document.getElementById('obs' + rowId.replace('row', ''));
     if (faltam.length && o && !o.querySelector('.info-insuf')){
-      o.insertAdjacentHTML('beforeend', ' <span class="info-insuf" style="color:#b45309;font-weight:600;">⚠ Informação insuficiente: falta ' + faltam.join(', ') + '.</span>');
+      o.insertAdjacentHTML('beforeend', ' <span class="info-insuf" style="color:#b45309;font-weight:600;"><i data-lucide="triangle-alert" class="lucide-ic"></i> Informação insuficiente: falta ' + faltam.join(', ') + '.</span>');
     }
   });
   atualizaGateFechamento();
@@ -1811,7 +1811,7 @@ function montarFiltrosCampo(){
   if (!box) return;
   const visCols = new Set(colunasVisiveisAtuais().map(c => c.key));
   box.innerHTML = '<div class="fc-bar">' + FILTROS_CAMPO.filter(fc => visCols.has(fc.colKey)).map(fc =>
-    '<div class="fc-item"><button class="fc-btn" id="fcBtn-' + fc.key + '" data-k="' + fc.key + '"' + (fc.disabled ? ' disabled title="Disponível quando o Motivo for padronizado"' : '') + ' onclick="toggleFiltroCampo(this.dataset.k)"><span>' + fc.label + '</span><span class="fc-count" id="fcCount-' + fc.key + '"></span>' + (fc.disabled ? ' <span class="fc-soon">em breve</span>' : ' ▾') + '</button><div class="fc-pop" id="fcPop-' + fc.key + '" style="display:none;"></div></div>'
+    '<div class="fc-item"><button class="fc-btn" id="fcBtn-' + fc.key + '" data-k="' + fc.key + '"' + (fc.disabled ? ' disabled title="Disponível quando o Motivo for padronizado"' : '') + ' onclick="toggleFiltroCampo(this.dataset.k)"><span>' + fc.label + '</span><span class="fc-count" id="fcCount-' + fc.key + '"></span>' + (fc.disabled ? ' <span class="fc-soon">em breve</span>' : ' <i data-lucide="chevron-down" class="lucide-ic"></i>') + '</button><div class="fc-pop" id="fcPop-' + fc.key + '" style="display:none;"></div></div>'
   ).join('') + '</div><div class="fc-resumo" id="fcResumo"></div>';
 }
 function fecharPopsFiltros(){ document.querySelectorAll('.fc-pop').forEach(p => { p.style.display = 'none'; }); }
@@ -3417,7 +3417,7 @@ function renderPainelG1(){
     nota.innerHTML = 'Acompanhe o progresso deste ciclo. Você pode revisar os municípios já fechados pelo analista a qualquer momento · não precisa esperar todos concluírem.' + ' Base deste ciclo: ' + c.base + '.';
   }
   kpiRow.style.opacity = (c.status === 'cancelado') ? '.45' : '';
-  if (btnRevisar) btnRevisar.textContent = (c.status === 'cancelado') ? 'Ver o que foi descartado (ciclo cancelado)' : (c.status === 'fechado') ? 'Ver revisão (ciclo fechado)' : 'Revisar municípios analisados →';
+  if (btnRevisar) btnRevisar.innerHTML = (c.status === 'cancelado') ? 'Ver o que foi descartado' : (c.status === 'fechado') ? 'Ver revisão' : 'Revisar municípios analisados <i data-lucide="arrow-right" class="lucide-ic"></i>';
   const zonaRisco = document.getElementById('g1ZonaRisco');
   // Só ciclos abertos podem ser cancelados · um ciclo fechado ou já cancelado não tem mais
   // análise em andamento pra descartar (RN043/RN049).
@@ -4380,10 +4380,10 @@ function buildLotScreens(){
       + '<div class="note">A lotação é feita primeiro no SILS e depois registrada aqui no SACV; o servidor precisa ter cadastro ativo no SILS. Os dados do servidor podem ser <b>informados manualmente</b> ou <b>vir do Admissional</b>. Gerente e Analista registram, baixam relatórios e consultam; o Gerente também consulta o <b>histórico</b> (quem registrou, alterou e cancelou).</div>'
       + '<div id="lotTabs' + s + '" style="margin-bottom:12px;"></div><div id="lotRef' + s + '"></div><div id="lotKpi' + s + '"></div><div id="lotMuns' + s + '"></div></div></div>';
     var det = '<div class="card"><div class="title-band"><span id="lotMunTitulo' + s + '">Lotações</span> <span class="tag">RF23 · RF24 · RF28</span></div><div class="body">'
-      + '<div id="lotRefD' + s + '"></div><div style="display:flex;justify-content:flex-end;margin-bottom:10px;"><button class="btn btn-navy" onclick="abrirLotarServidor()">+ Lotar servidor</button></div><div id="lotMunResumo' + s + '" style="display:flex;gap:12px;margin-bottom:14px;"></div>'
+      + '<div id="lotRefD' + s + '"></div><div style="display:flex;justify-content:flex-end;margin-bottom:10px;"><button class="btn btn-navy" onclick="abrirLotarServidor()"><i data-lucide="plus" class="lucide-ic"></i> Lotar servidor</button></div><div id="lotMunResumo' + s + '" style="display:flex;gap:12px;margin-bottom:14px;"></div>'
       + '<div class="lot-filtros"><select id="lotFiltro' + s + '" onchange="renderLotMun()"><option value="">Todas as vagas</option><option value="Disponível">Disponíveis</option><option value="Parcial">Parcialmente lotadas</option><option value="Preenchida">Preenchidas</option></select><input id="lotBusca' + s + '" placeholder="Buscar por escola, disciplina ou servidor" oninput="renderLotMun()"><span style="flex:1"></span><button class="btn btn-navy" onclick="lotBaixar(\'mun\')"><i data-lucide="download" class="lucide-ic"></i> Baixar relatório PDF</button></div>'
       + '<table><thead><tr><th>Nº da carga</th><th>Escola · turno · ensino</th><th>Disciplina</th><th>Horas</th><th>Horas lotadas / que faltam</th><th>Situação</th><th>Servidores lotados</th><th></th></tr></thead><tbody id="lotMunBody' + s + '"></tbody></table>'
-      + '<div style="margin-top:16px;"><button class="btn btn-outline" onclick="go(\'LT' + s + '\')">← Voltar aos municípios</button></div></div></div>';
+      + '<div style="margin-top:16px;"><button class="btn btn-outline" onclick="go(\'LT' + s + '\')"><i data-lucide="arrow-left" class="lucide-ic"></i> Voltar aos municípios</button></div></div></div>';
     var rg = '<div class="card"><div class="title-band"><span id="lotRegTitulo' + s + '">Registrar lotação</span> <span class="tag">RF23</span></div><div class="body"><div id="lotReg' + s + '"></div></div></div>';
     w.insertAdjacentHTML('beforeend', '<div class="screen" id="scr-LT' + s + '">' + lotChrome(av, '<b>Lotações</b>', lista) + '</div><div class="screen" id="scr-LM' + s + '">' + lotChrome(av, 'Lotações &nbsp;›&nbsp; <b id="lotCrumb' + s + '">Município</b>', det) + '</div><div class="screen" id="scr-LR' + s + '">' + lotChrome(av, 'Lotações &nbsp;›&nbsp; <span id="lotCrumbR' + s + '">Município</span> &nbsp;›&nbsp; <b>Registrar lotação</b>', rg) + '</div>');
   });
@@ -4452,7 +4452,7 @@ function renderLotMun(){
     var servs = lotsDaVaga(x, true).map(function(l){ return blocoLot(l, x); }).join('') || '—';
     var podeLotar = sd > 0 && !(x.integral && u > 0) && (!x.ponta || x.tipo === 'Indígena');
     return '<tr><td>' + x.cod + '</td><td>' + x.esc + '<div style="font-size:11.5px;color:var(--muted);">' + x.turno + ' · ' + x.ensino + '</div></td><td>' + x.disc + extra + '</td><td>' + x.ch + 'h</td><td>Lotadas: ' + u + 'h<br>' + (sd > 0 ? '<b>Faltam: ' + sd + 'h</b>' : 'Completa') + '</td><td>' + badge + '</td><td>' + servs + '</td>'
-      + '<td>' + (podeLotar ? '<button class="btn btn-navy" style="padding:6px 12px;font-size:12px;" onclick="abrirLotar(' + x.id + ')">Lotar nesta carga' + (u > 0 ? ' (faltam ' + sd + 'h)' : '') + '</button>' : '') + '</td></tr>';
+      + '<td>' + (podeLotar ? '<button class="btn btn-navy" style="padding:6px 12px;font-size:12px;" onclick="abrirLotar(' + x.id + ')">Lotar nesta carga</button>' : '') + '</td></tr>';
   }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma vaga encontrada.</td></tr>';
 }
 
@@ -4600,7 +4600,7 @@ function renderReg(){
   var ja = reg.itens.map(function(x){ return x.vagaId; });
   var opc = vagasLot.filter(function(v){ return v.mun === primeira.mun && v.tipo === primeira.tipo && ja.indexOf(v.id) < 0 && saldoVaga(v, reg.id) > 0 && !(v.integral && usadas(v, reg.id) > 0); });
   var tot = 0; reg.itens.forEach(function(x){ tot += x.horas; });
-  h += '<div class="lot-add"><select id="regAddSel' + s + '"><option value="">' + (reg.itens.length ? 'Adicionar outra carga…' : 'Escolher a carga…') + '</option>' + opc.map(function(v){ return '<option value="' + v.id + '">' + v.esc + ' · ' + v.disc + ' · ' + saldoVaga(v, reg.id) + 'h livres' + (v.ponta ? ' (abaixo do corte)' : '') + '</option>'; }).join('') + '</select><button class="btn btn-outline" onclick="regAdicionar()">' + (reg.itens.length ? '+ Adicionar carga' : '+ Escolher carga') + '</button></div>';
+  h += '<div class="lot-add"><select id="regAddSel' + s + '"><option value="">' + (reg.itens.length ? 'Adicionar outra carga…' : 'Escolher a carga…') + '</option>' + opc.map(function(v){ return '<option value="' + v.id + '">' + v.esc + ' · ' + v.disc + ' · ' + saldoVaga(v, reg.id) + 'h livres' + (v.ponta ? ' (abaixo do corte)' : '') + '</option>'; }).join('') + '</select><button class="btn btn-outline" onclick="regAdicionar()">' + (reg.itens.length ? '<i data-lucide="plus" class="lucide-ic"></i> Adicionar carga' : '<i data-lucide="plus" class="lucide-ic"></i> Escolher carga') + '</button></div>';
   h += '<div class="note">A carga horária segue a vaga. <b>Dividir a vaga</b>: lote só parte das horas (ex.: 20h de 40h) e outro servidor fica com o resto. <b>Compartilhar</b>: adicione a carga de outra escola. <b>Indígena</b>: some as cargas pequenas da mesma área e marque a da convocação. <b>Reversão</b>: escolha "Outra disciplina" quando o professor for convocado por disciplina diferente da vaga.</div>';
   h += '<div class="lot-sec">3. Dados da lotação</div>';
   h += '<div class="lot-grid">' + inp('Início da lotação *', 'rgIni', reg.ini, 'type="date" onchange="regTop(\'ini\',this.value)"') + inp('Fim da lotação *', 'rgFim', reg.fim, 'type="date" onchange="regTop(\'fim\',this.value)"') + '</div>';
@@ -4698,7 +4698,7 @@ function verComprovante(id, novo){
   var rows = function(a){ return a.map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join(''); };
   var cg = c.cargas.map(function(r){ return '<tr>' + r.map(function(x){ return '<td>' + x + '</td>'; }).join('') + '</tr>'; }).join('');
   var tit = 'font-weight:700;margin:14px 0 6px;color:var(--navy-700);';
-  box.innerHTML = (novo ? '<div class="note" style="margin-bottom:12px;">✓ Lotação registrada. Dados e comprovante enviados ao Sistema Admissional.</div>' : '')
+  box.innerHTML = (novo ? '<div class="note" style="margin-bottom:12px;"><i data-lucide="check" class="lucide-ic"></i> Lotação registrada. Dados e comprovante enviados ao Sistema Admissional.</div>' : '')
     + '<div class="comp-doc"><div class="comp-head"><div class="org">GOVERNO DO ESTADO DO AMAZONAS · SEDUC-AM · GELOT</div><h3>Consulta Lotação do Servidor</h3><div class="num">Nº ' + l.n + ' · emitido em ' + l.em + '</div></div>'
     + '<table class="comp-tbl">' + rows(c.srv) + '</table>'
     + '<div style="' + tit + '">Lotação</div><table class="comp-tbl">' + rows(c.lot) + '</table>'
