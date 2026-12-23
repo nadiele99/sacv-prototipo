@@ -4526,7 +4526,7 @@ function lotBaixar(escopo){
 /* ---------- Registrar / corrigir lotação (tela cheia) ---------- */
 function novoReg(vagaId){
   var v = vagaId ? vagaById(vagaId) : null;
-  return {id:null, origem:'Admissional', sils:false, erros:[],
+  return {id:null, origem:'Manual', sils:false, erros:[],
     s:{nome:'', cpf:'', matTemp:'', matDef:'', vinculo:'6 - Processo seletivo', apres:'2026-12-14', discConv:''},
     ini:'2026-12-15', fim:'2026-12-31', contrato:'', obs:'',
     itens:(v ? [{vagaId:v.id, horas:0, discConv:v.disc, papel:'Convocação', outra:false}] : [])};
@@ -4559,7 +4559,7 @@ function regOrigem(o){ reg.origem = o; renderReg(); }
 function regAdm(i){
   if (i === '') return;
   var c = ADM_CAND[parseInt(i, 10)];
-  reg.s.nome = c.nome; reg.s.cpf = c.cpf; reg.s.matTemp = c.matTemp; reg.s.matDef = ''; reg.s.vinculo = c.vinculo; reg.s.apres = c.apres; reg.s.discConv = c.discConv;
+  reg.s.nome = c.nome; reg.s.cpf = c.cpf; reg.s.matTemp = c.matTemp; reg.s.matDef = ''; reg.s.vinculo = c.vinculo; reg.s.apres = c.apres; reg.s.discConv = c.discConv; reg.origem = 'Admissional';
   renderReg();
 }
 function regDisc(i, val){ var it = reg.itens[i]; if (val === '__outra'){ it.outra = true; it.discConv = ''; } else { it.outra = false; it.discConv = val; } renderReg(); }
@@ -4736,23 +4736,50 @@ function buildConsultaScreens(){
     var s = x[0], av = x[2], w = document.getElementById('perfil-' + x[1]);
     var inner = '<div class="card"><div class="title-band">Consulta por servidor <span class="tag">RF24</span></div><div class="body">'
       + '<div class="note">Consulta no formato da tela "Consulta Lotação Servidor" do SILS: busque o servidor por nome, CPF ou matrícula e abra o comprovante.</div>'
-      + '<div class="lot-filtros" style="margin-bottom:18px;"><div style="position:relative;flex:1;min-width:260px;"><i data-lucide="search" class="lucide-ic" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted);pointer-events:none;"></i><input id="csBusca' + s + '" style="width:100%;box-sizing:border-box;padding:10px 12px 10px 36px;" placeholder="Buscar por nome, CPF ou matrícula" oninput="renderConsultaServidor()"></div></div>'
-      + '<table><thead><tr><th>Servidor</th><th>CPF</th><th>Matrícula</th><th>Escola · município</th><th>Nº da carga</th><th>Início e fim</th><th>Situação</th><th></th></tr></thead><tbody id="csBody' + s + '"></tbody></table></div></div>';
+      + '<div id="csTabs' + s + '" style="display:flex;gap:8px;margin-bottom:14px;"></div>'
+      + '<div class="lot-filtros" style="margin-bottom:18px;"><div style="position:relative;flex:1;min-width:260px;"><i data-lucide="search" class="lucide-ic" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted);pointer-events:none;"></i><input id="csBusca' + s + '" style="width:100%;box-sizing:border-box;padding:10px 12px 10px 36px;" placeholder="Buscar por nome, CPF ou matrícula" oninput="renderConsultaServidor()"></div><select id="csOrig' + s + '" onchange="renderConsultaServidor()"><option value="">Origem: todas</option><option value="Admissional">Admissional</option><option value="SACV">SACV</option></select></div>'
+      + '<div id="csLot' + s + '"><table><thead><tr><th>Servidor</th><th>Origem</th><th>CPF</th><th>Matrícula</th><th>Escola · município</th><th>Nº da carga</th><th>Início e fim</th><th>Situação</th><th></th></tr></thead><tbody id="csBody' + s + '"></tbody></table></div><div id="csCand' + s + '" style="display:none;"><table><thead><tr><th>Candidato</th><th>Origem</th><th>CPF</th><th>Disciplina da convocação</th><th>Situação</th><th></th></tr></thead><tbody id="csCandBody' + s + '"></tbody></table></div></div></div>';
     w.insertAdjacentHTML('beforeend', '<div class="screen" id="scr-CS' + s + '">' + lotChrome(av, '<b>Consulta por servidor</b>', inner) + '</div>');
   });
 }
+var csAba = 'lot';
+function csSetAba(a){ csAba = a; renderConsultaServidor(); }
+function origKey(o){ return o === 'Admissional' ? 'Admissional' : 'SACV'; }
+function origBadge(o){ return o === 'Admissional' ? '<span class="badge green">Admissional</span>' : '<span class="badge gray">SACV</span>'; }
+function lotarCandidato(i){
+  lotMunAtual = lotMunAtual || 'Manaus'; lotTipo = lotTipo || 'Regular';
+  reg = novoReg(null); go('LR' + lotSfx()); regAdm(i);
+}
 function renderConsultaServidor(){
   var s = lotSfx(), el = document.getElementById('csBusca' + s); if (!el) return;
-  var q = (el.value || '').toLowerCase().replace(/[.\-]/g, '');
+  var q = (el.value || '').toLowerCase().replace(/[.\-]/g, ''), og = document.getElementById('csOrig' + s).value;
+  document.getElementById('csTabs' + s).innerHTML = [['lot','Servidores lotados'],['cand','Candidatos']].map(function(t){
+    return '<button class="btn ' + (csAba === t[0] ? 'btn-navy' : 'btn-outline') + '" onclick="csSetAba(\'' + t[0] + '\')">' + t[1] + '</button>';
+  }).join('');
+  document.getElementById('csLot' + s).style.display = csAba === 'lot' ? '' : 'none';
+  document.getElementById('csCand' + s).style.display = csAba === 'cand' ? '' : 'none';
   var rows = lotacoes.filter(function(l){
     var t = (l.s.nome + ' ' + l.s.cpf + ' ' + l.s.matTemp + ' ' + (l.s.matDef || '')).toLowerCase().replace(/[.\-]/g, '');
-    return !q || t.indexOf(q) >= 0;
+    return (!q || t.indexOf(q) >= 0) && (!og || origKey(l.origem) === og);
   });
   document.getElementById('csBody' + s).innerHTML = rows.length ? rows.map(function(l){
     var v0 = vagaById(l.itens[0].vagaId), ok = l.status === 'Confirmada';
     var cods = l.itens.map(function(i){ return vagaById(i.vagaId).cod; }).join('<br>');
-    return '<tr><td>' + l.s.nome + '</td><td>' + mascCpf(l.s.cpf) + '</td><td>' + matTxt(l.s) + '</td><td>' + v0.esc + '<div style="font-size:11.5px;color:var(--muted);">' + v0.mun + '</div></td><td>' + cods + '</td><td>' + fmtD(l.ini) + ' a ' + fmtD(l.fim) + '</td><td><span class="badge ' + (ok ? 'green' : 'gray') + '">' + l.status + '</span></td><td>' + (ok ? '<button class="btn btn-outline" style="padding:5px 10px;font-size:11.5px;" onclick="verComprovante(' + l.id + ')">Ver consulta</button>' : '—') + '</td></tr>';
-  }).join('') : '<tr><td colspan="8">Nenhum servidor encontrado.</td></tr>';
+    return '<tr><td>' + l.s.nome + '</td><td>' + origBadge(l.origem) + '</td><td>' + mascCpf(l.s.cpf) + '</td><td>' + matTxt(l.s) + '</td><td>' + v0.esc + '<div style="font-size:11.5px;color:var(--muted);">' + v0.mun + '</div></td><td>' + cods + '</td><td>' + fmtD(l.ini) + ' a ' + fmtD(l.fim) + '</td><td><span class="badge ' + (ok ? 'green' : 'gray') + '">' + l.status + '</span></td><td>' + (ok ? '<button class="btn btn-outline" style="padding:5px 10px;font-size:11.5px;" onclick="verComprovante(' + l.id + ')">Ver consulta</button>' : '—') + '</td></tr>';
+  }).join('') : '<tr><td colspan="9">Nenhum servidor encontrado.</td></tr>';
+  var cands = [], vistos = {};
+  ADM_CAND.forEach(function(c, i){ vistos[c.cpf] = 1; cands.push({nome:c.nome, cpf:c.cpf, disc:c.discConv, origem:'Admissional', idx:i}); });
+  lotacoes.forEach(function(l){ if (!vistos[l.s.cpf]){ vistos[l.s.cpf] = 1; cands.push({nome:l.s.nome, cpf:l.s.cpf, disc:l.s.discConv, origem:l.origem, idx:-1}); } });
+  cands = cands.filter(function(c){
+    var t = (c.nome + ' ' + c.cpf).toLowerCase().replace(/[.\-]/g, '');
+    return (!q || t.indexOf(q) >= 0) && (!og || origKey(c.origem) === og);
+  });
+  document.getElementById('csCandBody' + s).innerHTML = cands.length ? cands.map(function(c){
+    var ls = lotacoes.filter(function(l){ return l.s.cpf === c.cpf; }), at = ls.filter(function(l){ return l.status === 'Confirmada'; })[0];
+    var sit = at ? '<span class="badge green">Lotado · ' + at.n + '</span>' : (ls.length ? '<span class="badge gray">Lotação cancelada</span>' : '<span class="badge yellow">Aguardando lotação</span>');
+    var ac = at ? '<button class="btn btn-outline" style="padding:5px 10px;font-size:11.5px;" onclick="verComprovante(' + at.id + ')">Ver consulta</button>' : (c.idx >= 0 ? '<button class="btn btn-navy" style="padding:5px 10px;font-size:11.5px;" onclick="lotarCandidato(' + c.idx + ')">Lotar</button>' : '—');
+    return '<tr><td>' + c.nome + '</td><td>' + origBadge(c.origem) + '</td><td>' + mascCpf(c.cpf) + '</td><td>' + (c.disc || '—') + '</td><td>' + sit + '</td><td>' + ac + '</td></tr>';
+  }).join('') : '<tr><td colspan="6">Nenhum candidato encontrado.</td></tr>';
 }
 buildLotScreens();
 buildConsultaScreens();
