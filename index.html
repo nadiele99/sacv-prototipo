@@ -4323,37 +4323,37 @@ vagasLot.forEach(function(v, i){ v.turno = ['MATUTINO','VESPERTINO','MATUTINO','
 function it_(v,h,d,p){ return {vagaId:v, horas:h, discConv:d, papel:p||'Convocação'}; }
 var lotacoes = [
   {id:1, n:'LOT-2026-0001', status:'Confirmada', origem:'Admissional',
-   s:{nome:'Ana Paula Ferreira', cpf:'12345678900', matTemp:'01.000123-01', matDef:'45678-9', vinculo:'6 - Processo seletivo', apres:'2026-12-01', discConv:'Matemática'},
+   s:{nome:'Ana Paula Ferreira', cpf:'12345678900', matTemp:'01.000123-01', matDef:'45678-9', vinculo:'Processo seletivo', apres:'2026-12-01', discConv:'Matemática'},
    ini:'2026-12-07', fim:'2026-12-31', contrato:40, obs:'', itens:[it_(1,40,'Matemática')], por:'Gerente', em:'07/12/2026', envio:'Enviado',
    hist:[{acao:'Registrada', por:'Gerente', em:'07/12/2026', obs:''}]},
   {id:2, n:'LOT-2026-0002', status:'Confirmada', origem:'Admissional',
-   s:{nome:'Marina Souza Costa', cpf:'98712345600', matTemp:'01.000131-01', matDef:'', vinculo:'6 - Processo seletivo', apres:'2026-12-01', discConv:'Português'},
+   s:{nome:'Marina Souza Costa', cpf:'98712345600', matTemp:'01.000131-01', matDef:'', vinculo:'Processo seletivo', apres:'2026-12-01', discConv:'Português'},
    ini:'2026-12-02', fim:'2026-12-31', contrato:20, obs:'Vaga de 40 h dividida: 20 h + 20 h.', itens:[it_(2,20,'Português')], por:'Analista', em:'01/12/2026', envio:'Pendente',
    hist:[{acao:'Registrada', por:'Analista', em:'01/12/2026', obs:''}]},
   {id:3, n:'LOT-2026-0003', status:'Confirmada', origem:'Admissional',
-   s:{nome:'Pedro Henrique Alves', cpf:'45678912300', matTemp:'01.000140-01', matDef:'', vinculo:'6 - Processo seletivo', apres:'2026-12-03', discConv:'Sociologia'},
+   s:{nome:'Pedro Henrique Alves', cpf:'45678912300', matTemp:'01.000140-01', matDef:'', vinculo:'Processo seletivo', apres:'2026-12-03', discConv:'Sociologia'},
    ini:'2026-12-04', fim:'2026-12-31', contrato:20, obs:'Convocado por Sociologia para ministrar História (sem professor de História no banco).', itens:[it_(3,16,'Sociologia')], por:'Analista', em:'04/12/2026', envio:'Enviado',
    hist:[{acao:'Registrada', por:'Analista', em:'04/12/2026', obs:''}]},
   {id:4, n:'LOT-2026-0004', status:'Confirmada', origem:'Admissional',
-   s:{nome:'Carlos Eduardo Lima', cpf:'32165498700', matTemp:'01.000118-01', matDef:'', vinculo:'6 - Processo seletivo', apres:'2026-12-02', discConv:'Física'},
+   s:{nome:'Carlos Eduardo Lima', cpf:'32165498700', matTemp:'01.000118-01', matDef:'', vinculo:'Processo seletivo', apres:'2026-12-02', discConv:'Física'},
    ini:'2026-12-04', fim:'2026-12-31', contrato:40, obs:'', itens:[it_(5,40,'Física')], por:'Analista', em:'04/12/2026', envio:'Enviado',
    hist:[{acao:'Registrada', por:'Analista', em:'04/12/2026', obs:''}]},
   {id:5, n:'LOT-2026-0005', status:'Confirmada', origem:'Admissional',
-   s:{nome:'Joana Dias Tavares', cpf:'74185296300', matTemp:'01.000150-01', matDef:'', vinculo:'6 - Processo seletivo', apres:'2026-12-05', discConv:'Matemática'},
+   s:{nome:'Joana Dias Tavares', cpf:'74185296300', matTemp:'01.000150-01', matDef:'', vinculo:'Processo seletivo', apres:'2026-12-05', discConv:'Matemática'},
    ini:'2026-12-08', fim:'2026-12-31', contrato:15, obs:'Compartilhamento: 10 h em uma escola e 5 h em outra.', itens:[it_(11,10,'Matemática','Convocação'), it_(12,5,'Matemática','Complementar')], por:'Analista', em:'08/12/2026', envio:'Enviado',
    hist:[{acao:'Registrada', por:'Analista', em:'08/12/2026', obs:''}]},
   {id:6, n:'LOT-2026-0006', status:'Confirmada', origem:'Manual',
-   s:{nome:'Rosa Maria Tikuna', cpf:'15975348600', matTemp:'01.000160-02', matDef:'', vinculo:'6 - Processo seletivo', apres:'2026-12-06', discConv:'Física'},
+   s:{nome:'Rosa Maria Tikuna', cpf:'15975348600', matTemp:'01.000160-02', matDef:'', vinculo:'Processo seletivo', apres:'2026-12-06', discConv:'Física'},
    ini:'2026-12-09', fim:'2026-12-31', contrato:20, obs:'Junção de cargas pequenas por área de conhecimento (convocada pela Física).', itens:[it_(13,6,'Física','Convocação'), it_(14,6,'Química','Complementar'), it_(15,3,'Biologia','Complementar')], por:'Analista', em:'09/12/2026', envio:'Enviado',
    hist:[{acao:'Registrada', por:'Analista', em:'09/12/2026', obs:''}]},
   {id:7, n:'LOT-2026-0007', status:'Cancelada', origem:'Manual', motivo:'Desistência do servidor', just:'Servidor assinou documento de desistência.',
-   s:{nome:'Marcos Vieira Dantas', cpf:'25836914700', matTemp:'01.000170-01', matDef:'', vinculo:'6 - Processo seletivo', apres:'2026-12-02', discConv:'Geografia'},
+   s:{nome:'Marcos Vieira Dantas', cpf:'25836914700', matTemp:'01.000170-01', matDef:'', vinculo:'Processo seletivo', apres:'2026-12-02', discConv:'Geografia'},
    ini:'2026-12-03', fim:'2026-12-31', contrato:20, obs:'', itens:[it_(6,20,'Geografia')], por:'Analista', em:'03/12/2026', envio:'Enviado',
    hist:[{acao:'Registrada', por:'Analista', em:'03/12/2026', obs:''},{acao:'Cancelada', por:'Analista', em:'10/12/2026', obs:'Desistência do servidor. Servidor assinou documento de desistência.'}]}
 ];
 var ADM_CAND = [
-  {nome:'Ricardo Alves Monteiro', cpf:'98765432100', matTemp:'01.000245-01', vinculo:'6 - Processo seletivo', apres:'2026-12-14', discConv:'Matemática'},
-  {nome:'Fernanda Lima Rocha', cpf:'11122233344', matTemp:'01.000246-01', vinculo:'6 - Processo seletivo', apres:'2026-12-14', discConv:'Língua Portuguesa'}
+  {nome:'Ricardo Alves Monteiro', cpf:'98765432100', matTemp:'01.000245-01', vinculo:'Processo seletivo', apres:'2026-12-14', discConv:'Matemática'},
+  {nome:'Fernanda Lima Rocha', cpf:'11122233344', matTemp:'01.000246-01', vinculo:'Processo seletivo', apres:'2026-12-14', discConv:'Português'}
 ];
 var reg = null;
 
@@ -4527,7 +4527,7 @@ function lotBaixar(escopo){
 function novoReg(vagaId){
   var v = vagaId ? vagaById(vagaId) : null;
   return {id:null, origem:'Manual', sils:false, erros:[],
-    s:{nome:'', cpf:'', matTemp:'', matDef:'', vinculo:'6 - Processo seletivo', apres:'2026-12-14', discConv:''},
+    s:{nome:'', cpf:'', matTemp:'', matDef:'', vinculo:'Processo seletivo', apres:'2026-12-14', discConv:''},
     ini:'2026-12-15', fim:'2026-12-31', contrato:'', obs:'',
     itens:(v ? [{vagaId:v.id, horas:0, discConv:v.disc, papel:'Convocação', outra:false}] : [])};
 }
@@ -4547,6 +4547,11 @@ function regResumoHtml(){
   return '<div style="display:inline-block;text-align:center;min-width:104px;padding:10px 16px;background:#EEF1FA;border:1px solid #E1E6F3;border-radius:14px;"><div style="font-size:26px;font-weight:700;line-height:1.1;color:var(--navy-700);">' + f + 'h</div><div style="font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--navy-700);margin-top:3px;">HORAS DO SERVIDOR</div><div style="font-size:12px;color:var(--muted);margin-top:1px;">soma das cargas</div></div>';
 }
 function regTotTxt(){ var t = 0; reg.itens.forEach(function(x){ t += x.horas; }); return 'Total da carga: ' + t + 'h' + (reg.itens.length > 1 ? ' (' + reg.itens.map(function(x){ return x.horas + 'h'; }).join(' + ') + ')' : ''); }
+function revHint(it, v){
+  var d = String((reg.s && reg.s.discConv) || '').trim();
+  if (it.papel !== 'Convocação' || !d || d.toLowerCase() === String(v.disc).toLowerCase()) return '';
+  return '<div style="margin-top:6px;"><span class="badge yellow">Reversão · convocado por ' + d + '</span></div>';
+}
 function regItem(i, k, v){
   var it = reg.itens[i];
   if (k !== 'horas'){ it[k] = v; return; }
@@ -4585,20 +4590,19 @@ function renderReg(){
   h += '<div class="note" style="margin-bottom:12px;">Hoje o Admissional entrega <b>nome</b> e <b>CPF</b> (ficha funcional do candidato). Matrícula, vínculo, data de apresentação e disciplina da convocação virão do Admissional no futuro; até lá são <b>complemento manual</b>. Todos os campos continuam editáveis.</div>';
   h += '<div class="lot-grid">' + inp('Nome do servidor *' + OA, 'rgNome', sv.nome, 'oninput="regSet(\'nome\',this.value)"') + inp('CPF *' + OA, 'rgCpf', sv.cpf, 'placeholder="000.000.000-00" oninput="regSet(\'cpf\',this.value)"') + '</div>';
   h += '<div class="lot-grid">' + inp('Matrícula temporária (sequencial do cadastro)' + OM, 'rgMt', sv.matTemp, 'placeholder="01.000000-01" oninput="regSet(\'matTemp\',this.value)"') + inp('Matrícula definitiva (quando houver)' + OM, 'rgMd', sv.matDef, 'placeholder="preencher quando o servidor receber" oninput="regSet(\'matDef\',this.value)"') + '</div>';
-  h += '<div class="lot-grid">' + inp('Disciplina da convocação *' + OM, 'rgDc', sv.discConv, 'placeholder="disciplina pela qual foi convocado" oninput="regSet(\'discConv\',this.value)"') + '</div>';
-  h += '<div class="lot-grid"><div class="field"><label>Vínculo' + OM + '</label><select onchange="regSet(\'vinculo\',this.value)">' + ['6 - Processo seletivo','Efetivo (concurso)','Administrativo'].map(function(o){ return '<option' + (sv.vinculo === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></div>' + inp('Data de apresentação' + OM, 'rgAp', sv.apres, 'type="date" onchange="regSet(\'apres\',this.value)"') + '</div>';
+  h += '<div class="lot-grid">' + inp('Disciplina da convocação *' + OM, 'rgDc', sv.discConv, 'placeholder="disciplina pela qual foi convocado" oninput="regSet(\'discConv\',this.value)" onchange="renderReg()"') + '</div>';
+  h += '<div class="lot-grid"><div class="field"><label>Vínculo' + OM + '</label><select onchange="regSet(\'vinculo\',this.value)">' + ['Processo seletivo','Efetivo (concurso)','Administrativo'].map(function(o){ return '<option' + (sv.vinculo === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></div>' + inp('Data de apresentação' + OM, 'rgAp', sv.apres, 'type="date" onchange="regSet(\'apres\',this.value)"') + '</div>';
   h += '<div class="note" style="margin-top:4px;">Todo servidor tem matrícula ao ser lotado: a temporária já vem com o cadastro do SILS. Quando ele ganhar a definitiva, o analista volta aqui (Corrigir) e preenche. O cargo só aparece depois da matrícula definitiva.</div>';
   h += '<label class="lot-check"><input type="checkbox" ' + (reg.sils ? 'checked' : '') + ' onchange="regTop(\'sils\',this.checked)" style="width:auto;"> Confirmo que o servidor tem cadastro ativo no SILS *</label>';
   h += '<div class="lot-sec">2. Vaga(s) da lotação</div>';
   h += '<div id="regResumo" style="display:flex;justify-content:flex-start;margin:4px 0 14px;">' + regResumoHtml() + '</div>';
-  h += '<table><thead><tr><th>Vaga (carga)</th><th>Horas da carga</th><th>Horas a lotar</th><th>Disciplina da convocação</th><th>Papel na lotação</th><th></th></tr></thead><tbody>';
+  h += '<table><thead><tr><th>Vaga (carga)</th><th>Horas da carga</th><th>Horas a lotar</th><th>Papel na lotação</th><th></th></tr></thead><tbody>';
   reg.itens.forEach(function(it, i){
     var v = vagaById(it.vagaId), sd = saldoVaga(v, reg.id);
     h += '<tr><td><b>' + v.mun + '</b> · ' + v.esc + '<div style="font-size:12px;color:var(--muted);">' + v.disc + ' · Tipo ' + TIPO_LBL[v.tipo] + (v.integral ? ' · escola integral' : '') + '</div></td>'
       + '<td><div style="font-size:20px;font-weight:700;color:var(--navy-700);line-height:1.1;">' + sd + 'h livres</div><div style="font-size:12px;color:var(--muted);">vaga de ' + v.ch + 'h</div></td>'
       + '<td><input type="number" min="1" max="' + sd + '" placeholder="0" value="' + (it.horas || '') + '" style="width:70px;" oninput="regItem(' + i + ',\'horas\',this.value)"></td>'
-      + '<td><select onchange="regDisc(' + i + ',this.value)"><option value="' + v.disc + '"' + (!it.outra ? ' selected' : '') + '>' + v.disc + ' (a da vaga)</option><option value="__outra"' + (it.outra ? ' selected' : '') + '>Outra disciplina (reversão)</option></select>' + (it.outra ? '<input placeholder="Disciplina pela qual foi convocado" value="' + it.discConv.replace(/"/g, '&quot;') + '" style="margin-top:6px;" oninput="regItem(' + i + ',\'discConv\',this.value)">' : '') + '</td>'
-      + '<td><select onchange="regPapel(' + i + ',this.value)"><option' + (it.papel === 'Convocação' ? ' selected' : '') + '>Convocação</option><option' + (it.papel === 'Complementar' ? ' selected' : '') + '>Complementar</option></select></td>'
+      + '<td><select onchange="regPapel(' + i + ',this.value)"><option' + (it.papel === 'Convocação' ? ' selected' : '') + '>Convocação</option><option' + (it.papel === 'Complementar' ? ' selected' : '') + '>Complementar</option></select>' + revHint(it, v) + '</td>'
       + '<td>' + (reg.itens.length > 1 ? '<button class="btn btn-outline" style="padding:5px 10px;font-size:12px;" onclick="regRemover(' + i + ')">Remover</button>' : '') + '</td></tr>';
   });
   if (!reg.itens.length) h += '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:16px;">Nenhuma carga escolhida. Escolha abaixo a(s) carga(s) do município em que o servidor será lotado.</td></tr>';
@@ -4607,7 +4611,7 @@ function renderReg(){
   var opc = vagasLot.filter(function(v){ return v.mun === primeira.mun && v.tipo === primeira.tipo && ja.indexOf(v.id) < 0 && saldoVaga(v, reg.id) > 0 && !(v.integral && usadas(v, reg.id) > 0); });
   var tot = 0; reg.itens.forEach(function(x){ tot += x.horas; });
   h += '<div class="lot-add"><select id="regAddSel' + s + '"><option value="">' + (reg.itens.length ? 'Adicionar outra carga…' : 'Escolher a carga…') + '</option>' + opc.map(function(v){ return '<option value="' + v.id + '">' + v.esc + ' · ' + v.disc + ' · ' + saldoVaga(v, reg.id) + 'h livres' + (v.ponta ? ' (abaixo do corte)' : '') + '</option>'; }).join('') + '</select><button class="btn btn-outline" onclick="regAdicionar()">' + (reg.itens.length ? '<i data-lucide="plus" class="lucide-ic"></i> Adicionar carga' : '<i data-lucide="plus" class="lucide-ic"></i> Escolher carga') + '</button></div>';
-  h += '<div class="note">A carga horária segue a vaga. <b>Dividir a vaga</b>: lote só parte das horas (ex.: 20h de 40h) e outro servidor fica com o resto. <b>Compartilhar</b>: adicione a carga de outra escola. <b>Indígena</b>: some as cargas pequenas da mesma área e marque a da convocação. <b>Reversão</b>: escolha "Outra disciplina" quando o professor for convocado por disciplina diferente da vaga.</div>';
+  h += '<div class="note">A carga horária segue a vaga. <b>Dividir a vaga</b>: lote só parte das horas (ex.: 20h de 40h) e outro servidor fica com o resto. <b>Compartilhar</b>: adicione a carga de outra escola. <b>Indígena</b>: some as cargas pequenas da mesma área e marque a da convocação. <b>Reversão</b>: se a disciplina da convocação do servidor for diferente da disciplina da carga da convocação, o sistema marca a reversão sozinho.</div>';
   h += '<div class="lot-sec">3. Dados da lotação</div>';
   h += '<div class="lot-grid">' + inp('Início da lotação *', 'rgIni', reg.ini, 'type="date" onchange="regTop(\'ini\',this.value)"') + inp('Fim da lotação *', 'rgFim', reg.fim, 'type="date" onchange="regTop(\'fim\',this.value)"') + '</div>';
   h += '<div class="lot-grid">' + inp('Horas do contrato *', 'rgCt', reg.contrato, 'type="number" min="1" oninput="regTop(\'contrato\',this.value)"') + '<div class="field"><label>Observação</label><input value="' + reg.obs.replace(/"/g, '&quot;') + '" oninput="regTop(\'obs\',this.value)" placeholder="Ex.: contrato de 25 h"></div></div>';
@@ -4629,7 +4633,6 @@ function regSalvar(){
     var v = vagaById(it.vagaId), sd = saldoVaga(v, reg.id), rot = v.esc + ' · ' + v.disc;
     if (!(it.horas > 0)) e.push('Informe as horas a lotar em ' + rot + '.');
     else if (it.horas > sd) e.push('As horas de ' + rot + ' passam do saldo da vaga (' + sd + 'h).');
-    if (it.outra && !String(it.discConv).trim()) e.push('Informe a disciplina da convocação em ' + rot + '.');
     if (v.integral && lotsDaVaga(v).some(function(l){ return l.id !== reg.id; })) e.push(rot + ' é de escola integral e já tem um professor.');
     if (it.papel === 'Convocação') conv++;
   });
@@ -4637,7 +4640,7 @@ function regSalvar(){
   reg.erros = e;
   if (e.length){ renderReg(); window.scrollTo(0, 0); return; }
   var agora = hojeBR(), l;
-  var itens = reg.itens.map(function(i){ return {vagaId:i.vagaId, horas:i.horas, discConv:i.discConv, papel:i.papel}; });
+  var itens = reg.itens.map(function(i){ return {vagaId:i.vagaId, horas:i.horas, discConv:(i.papel === 'Convocação' ? String(reg.s.discConv).trim() : vagaById(i.vagaId).disc), papel:i.papel}; });
   if (reg.id){
     l = lotById(reg.id);
     l.s = JSON.parse(JSON.stringify(reg.s)); l.ini = reg.ini; l.fim = reg.fim; l.contrato = parseInt(reg.contrato, 10); l.obs = reg.obs; l.itens = itens; l.origem = reg.origem;
