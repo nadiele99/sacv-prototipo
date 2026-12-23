@@ -4322,15 +4322,15 @@ vagasLot.forEach(function(v, i){ v.turno = ['MATUTINO','VESPERTINO','MATUTINO','
 
 function it_(v,h,d,p){ return {vagaId:v, horas:h, discConv:d, papel:p||'Convocação'}; }
 var lotacoes = [
-  {id:1, n:'LOT-2026-0001', status:'Confirmada', origem:'Manual',
+  {id:1, n:'LOT-2026-0001', status:'Confirmada', origem:'Admissional',
    s:{nome:'Ana Paula Ferreira', cpf:'12345678900', matTemp:'01.000123-01', matDef:'45678-9', vinculo:'6 - Processo seletivo', apres:'2026-12-01', discConv:'Matemática'},
    ini:'2026-12-07', fim:'2026-12-31', contrato:40, obs:'', itens:[it_(1,40,'Matemática')], por:'Gerente', em:'07/12/2026', envio:'Enviado',
    hist:[{acao:'Registrada', por:'Gerente', em:'07/12/2026', obs:''}]},
-  {id:2, n:'LOT-2026-0002', status:'Confirmada', origem:'Manual',
+  {id:2, n:'LOT-2026-0002', status:'Confirmada', origem:'Admissional',
    s:{nome:'Marina Souza Costa', cpf:'98712345600', matTemp:'01.000131-01', matDef:'', vinculo:'6 - Processo seletivo', apres:'2026-12-01', discConv:'Português'},
    ini:'2026-12-02', fim:'2026-12-31', contrato:20, obs:'Vaga de 40 h dividida: 20 h + 20 h.', itens:[it_(2,20,'Português')], por:'Analista', em:'01/12/2026', envio:'Pendente',
    hist:[{acao:'Registrada', por:'Analista', em:'01/12/2026', obs:''}]},
-  {id:3, n:'LOT-2026-0003', status:'Confirmada', origem:'Manual',
+  {id:3, n:'LOT-2026-0003', status:'Confirmada', origem:'Admissional',
    s:{nome:'Pedro Henrique Alves', cpf:'45678912300', matTemp:'01.000140-01', matDef:'', vinculo:'6 - Processo seletivo', apres:'2026-12-03', discConv:'Sociologia'},
    ini:'2026-12-04', fim:'2026-12-31', contrato:20, obs:'Convocado por Sociologia para ministrar História (sem professor de História no banco).', itens:[it_(3,16,'Sociologia')], por:'Analista', em:'04/12/2026', envio:'Enviado',
    hist:[{acao:'Registrada', por:'Analista', em:'04/12/2026', obs:''}]},
@@ -4338,7 +4338,7 @@ var lotacoes = [
    s:{nome:'Carlos Eduardo Lima', cpf:'32165498700', matTemp:'01.000118-01', matDef:'', vinculo:'6 - Processo seletivo', apres:'2026-12-02', discConv:'Física'},
    ini:'2026-12-04', fim:'2026-12-31', contrato:40, obs:'', itens:[it_(5,40,'Física')], por:'Analista', em:'04/12/2026', envio:'Enviado',
    hist:[{acao:'Registrada', por:'Analista', em:'04/12/2026', obs:''}]},
-  {id:5, n:'LOT-2026-0005', status:'Confirmada', origem:'Manual',
+  {id:5, n:'LOT-2026-0005', status:'Confirmada', origem:'Admissional',
    s:{nome:'Joana Dias Tavares', cpf:'74185296300', matTemp:'01.000150-01', matDef:'', vinculo:'6 - Processo seletivo', apres:'2026-12-05', discConv:'Matemática'},
    ini:'2026-12-08', fim:'2026-12-31', contrato:15, obs:'Compartilhamento: 10 h em uma escola e 5 h em outra.', itens:[it_(11,10,'Matemática','Convocação'), it_(12,5,'Matemática','Complementar')], por:'Analista', em:'08/12/2026', envio:'Enviado',
    hist:[{acao:'Registrada', por:'Analista', em:'08/12/2026', obs:''}]},
