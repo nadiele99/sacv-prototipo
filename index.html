@@ -4753,9 +4753,9 @@ function lotarCandidato(i){
 function renderConsultaServidor(){
   var s = lotSfx(), el = document.getElementById('csBusca' + s); if (!el) return;
   var q = (el.value || '').toLowerCase().replace(/[.\-]/g, ''), og = document.getElementById('csOrig' + s).value;
-  document.getElementById('csTabs' + s).innerHTML = [['lot','Servidores lotados'],['cand','Candidatos']].map(function(t){
-    return '<button class="btn ' + (csAba === t[0] ? 'btn-navy' : 'btn-outline') + '" onclick="csSetAba(\'' + t[0] + '\')">' + t[1] + '</button>';
-  }).join('');
+  document.getElementById('csTabs' + s).innerHTML = '<div class="steps-tab" style="max-width:420px;">' + [['lot','Servidores lotados'],['cand','Candidatos']].map(function(t){
+    return '<span' + (csAba === t[0] ? ' class="active"' : '') + ' onclick="csSetAba(\'' + t[0] + '\')">' + t[1] + '</span>';
+  }).join('') + '</div>';
   document.getElementById('csLot' + s).style.display = csAba === 'lot' ? '' : 'none';
   document.getElementById('csCand' + s).style.display = csAba === 'cand' ? '' : 'none';
   var rows = lotacoes.filter(function(l){
@@ -4806,7 +4806,7 @@ function buildVagasNuScreens(){
     + '<div id="vnTabs'+s+'" style="margin-bottom:12px;"></div><div id="vnRef'+s+'"></div>'
     + '<div id="vnKpi'+s+'" style="display:flex;gap:12px;margin-bottom:16px;"></div>'
     + '<div class="lot-filtros"><input id="vnBusca'+s+'" placeholder="Buscar por escola ou disciplina" oninput="renderVagasNu()"><select id="vnMun'+s+'" onchange="renderVagasNu()"><option value="">Município: todos</option>'+muns.map(m=>'<option>'+m+'</option>').join('')+'</select><select id="vnMot'+s+'" onchange="renderVagasNu()"><option value="">Motivo: todos</option><option>Sem candidato no banco</option><option>Convocado não assumiu</option><option>Convocado desistiu</option></select><span style="flex:1"></span><button class="btn btn-navy" onclick="vnBaixar()"><i data-lucide="download" class="lucide-ic"></i> Baixar relatório PDF</button></div>'
-    + '<table><thead><tr><th>Município</th><th>Escola</th><th>Disciplina</th><th>CH</th><th>Situação</th><th>Motivo informado</th><th>Informado pelo Admissional em</th></tr></thead><tbody id="vnBody'+s+'"></tbody></table>'
+    + '<table><thead><tr><th>Município</th><th>Escola</th><th>Disciplina</th><th>CH</th><th>Situação</th><th>Motivo informado</th><th title="Informado pelo Admissional em">Informado em</th><th>Observação</th></tr></thead><tbody id="vnBody'+s+'"></tbody></table>'
     + '</div></div></div><div class="footer"><div class="grad"></div><div class="in"><div class="brandline">SEDUC AM · GELOT</div><div>Manaus – AM</div></div><div class="bottom">SEDUC AM | Protótipo de fluxo — 2026</div></div></div></div>';
     w.insertAdjacentHTML('beforeend', '<div class="screen" id="scr-VN'+s+'">'+html+'</div>');
   });
@@ -4829,7 +4829,13 @@ function renderVagasNu(){
   var T = VAGAS_TOT[lotTipo];
   var kpi = function(n,l,c){ return '<div style="flex:1;background:#fff;border:1.5px solid var(--gray-200);border-radius:10px;padding:12px 16px;"><div style="font-size:24px;font-weight:700;color:'+c+';">'+n+'</div><div style="font-size:12px;color:var(--muted);">'+l+'</div></div>'; };
   document.getElementById('vnKpi'+s).innerHTML = kpi(T.total,'Vagas disponibilizadas (Tipo '+TIPO_LBL[lotTipo]+')','var(--navy-700)') + kpi(T.util,'Utilizadas (informadas pelo Admissional)','var(--green-dark)') + kpi(doTipo.length,'Não utilizadas (continuam no banco)','#8A6100');
-  document.getElementById('vnBody'+s).innerHTML = rows.length ? rows.map(function(v){ return '<tr style="background:#fff;"><td style="border-bottom:0;">'+v.mun+'</td><td style="border-bottom:0;">'+v.esc+'</td><td style="border-bottom:0;">'+v.disc+'</td><td style="border-bottom:0;">'+v.ch+'</td><td style="border-bottom:0;"><span class="badge yellow">Não utilizada</span></td><td style="border-bottom:0;font-weight:700;">'+v.motivo+'</td><td style="border-bottom:0;">'+v.info+'</td></tr><tr style="background:#fff;"><td colspan="7" style="padding-top:0;"><div style="background:#F6F7FB;border-left:3px solid #E0B341;border-radius:6px;padding:8px 12px;font-size:13px;line-height:1.45;white-space:normal;word-break:break-word;"><span style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px;">Observação</span>'+(v.obs ? v.obs : '<span style="color:var(--muted);">Sem observação informada.</span>')+'</div></td></tr>'; }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma vaga encontrada.</td></tr>';
+  document.getElementById('vnBody'+s).innerHTML = rows.length ? rows.map(function(v){ return '<tr><td>'+v.mun+'</td><td>'+v.esc+'</td><td>'+v.disc+'</td><td>'+v.ch+'</td><td><span class="badge yellow">Não utilizada</span></td><td style="font-weight:700;">'+v.motivo+'</td><td>'+v.info+'</td><td>'+(v.obs ? '<button class="btn btn-outline" style="padding:5px 10px;font-size:11.5px;white-space:nowrap;" onclick="vnObs('+VAGAS_NU.indexOf(v)+')"><i data-lucide="file-text" class="lucide-ic"></i> Ver observação</button>' : '<span style="color:var(--muted);">—</span>')+'</td></tr>'; }).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma vaga encontrada.</td></tr>';
+}
+function vnObs(i){
+  var v = VAGAS_NU[i], box = document.getElementById('modalBox');
+  box.className = 'modal-aviso'; box.style.width = '560px';
+  box.innerHTML = '<h3>Observação da vaga não utilizada</h3><div style="font-size:13px;color:var(--muted);margin-bottom:10px;">' + v.esc + ' · ' + v.disc + ' · ' + v.mun + ' · ' + v.ch + '</div><div style="margin-bottom:10px;"><span class="badge yellow">Não utilizada</span> <b style="margin-left:6px;">' + v.motivo + '</b><span style="color:var(--muted);font-size:12.5px;"> · informado pelo Admissional em ' + v.info + '</span></div><div style="background:#F6F7FB;border-left:3px solid #E0B341;border-radius:6px;padding:12px 14px;font-size:13.5px;line-height:1.55;white-space:normal;word-break:break-word;max-height:50vh;overflow:auto;">' + v.obs + '</div><div class="actions" style="margin-top:16px;"><button class="btn btn-outline" onclick="closeModal()">Fechar</button></div>';
+  document.getElementById('overlay').classList.add('show');
 }
 /* observações de exemplo (texto livre, pode ser extenso) */
 [ 'O candidato convocado informou por e-mail à coordenadoria que não poderá assumir por incompatibilidade de horário com outro vínculo; a escola solicitou nova convocação para o turno vespertino.', 'Sem professor da disciplina no banco do município; a escola aguarda nova lista de candidatos.' ].forEach(function(t, i){ if (VAGAS_NU[i]) VAGAS_NU[i].obs = t; });
