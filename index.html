@@ -4736,7 +4736,7 @@ function buildConsultaScreens(){
     var s = x[0], av = x[2], w = document.getElementById('perfil-' + x[1]);
     var inner = '<div class="card"><div class="title-band">Consulta por servidor <span class="tag">RF24</span></div><div class="body">'
       + '<div class="note">Consulta no formato da tela "Consulta Lotação Servidor" do SILS: busque o servidor por nome, CPF ou matrícula e abra o comprovante.</div>'
-      + '<div style="display:flex;gap:12px;margin-bottom:18px;"><input id="csBusca' + s + '" style="flex:1" placeholder="Buscar por nome, CPF ou matrícula" oninput="renderConsultaServidor()"></div>'
+      + '<div class="lot-filtros" style="margin-bottom:18px;"><div style="position:relative;flex:1;min-width:260px;"><i data-lucide="search" class="lucide-ic" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted);pointer-events:none;"></i><input id="csBusca' + s + '" style="width:100%;box-sizing:border-box;padding:10px 12px 10px 36px;" placeholder="Buscar por nome, CPF ou matrícula" oninput="renderConsultaServidor()"></div></div>'
       + '<table><thead><tr><th>Servidor</th><th>CPF</th><th>Matrícula</th><th>Escola · município</th><th>Nº da carga</th><th>Início e fim</th><th>Situação</th><th></th></tr></thead><tbody id="csBody' + s + '"></tbody></table></div></div>';
     w.insertAdjacentHTML('beforeend', '<div class="screen" id="scr-CS' + s + '">' + lotChrome(av, '<b>Consulta por servidor</b>', inner) + '</div>');
   });
@@ -4802,16 +4802,18 @@ function renderVagasNu(){
   var T = VAGAS_TOT[lotTipo];
   var kpi = function(n,l,c){ return '<div style="flex:1;background:#fff;border:1.5px solid var(--gray-200);border-radius:10px;padding:12px 16px;"><div style="font-size:24px;font-weight:700;color:'+c+';">'+n+'</div><div style="font-size:12px;color:var(--muted);">'+l+'</div></div>'; };
   document.getElementById('vnKpi'+s).innerHTML = kpi(T.total,'Vagas disponibilizadas (Tipo '+TIPO_LBL[lotTipo]+')','var(--navy-700)') + kpi(T.util,'Utilizadas (informadas pelo Admissional)','var(--green-dark)') + kpi(doTipo.length,'Não utilizadas (continuam no banco)','#8A6100');
-  document.getElementById('vnBody'+s).innerHTML = rows.length ? rows.map(function(v){ return '<tr><td>'+v.mun+'</td><td>'+v.esc+'</td><td>'+v.disc+'</td><td>'+v.ch+'</td><td><span class="badge yellow">Não utilizada</span></td><td>'+v.motivo+'</td><td>'+v.info+'</td></tr>'; }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma vaga encontrada.</td></tr>';
+  document.getElementById('vnBody'+s).innerHTML = rows.length ? rows.map(function(v){ return '<tr style="background:#fff;"><td style="border-bottom:0;">'+v.mun+'</td><td style="border-bottom:0;">'+v.esc+'</td><td style="border-bottom:0;">'+v.disc+'</td><td style="border-bottom:0;">'+v.ch+'</td><td style="border-bottom:0;"><span class="badge yellow">Não utilizada</span></td><td style="border-bottom:0;font-weight:700;">'+v.motivo+'</td><td style="border-bottom:0;">'+v.info+'</td></tr><tr style="background:#fff;"><td colspan="7" style="padding-top:0;"><div style="background:#F6F7FB;border-left:3px solid #E0B341;border-radius:6px;padding:8px 12px;font-size:13px;line-height:1.45;white-space:normal;word-break:break-word;"><span style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px;">Observação</span>'+(v.obs ? v.obs : '<span style="color:var(--muted);">Sem observação informada.</span>')+'</div></td></tr>'; }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma vaga encontrada.</td></tr>';
 }
+/* observações de exemplo (texto livre, pode ser extenso) */
+[ 'O candidato convocado informou por e-mail à coordenadoria que não poderá assumir por incompatibilidade de horário com outro vínculo; a escola solicitou nova convocação para o turno vespertino.', 'Sem professor da disciplina no banco do município; a escola aguarda nova lista de candidatos.' ].forEach(function(t, i){ if (VAGAS_NU[i]) VAGAS_NU[i].obs = t; });
 function vnPdf(){
   var tmp = document.createElement('div'); tmp.innerHTML = lotRef();
   var doTipo = VAGAS_NU.filter(function(v){ return v.tipo === lotTipo; }), T = VAGAS_TOT[lotTipo];
   return pdfRelatorio({
     titulo: 'Relatório de vagas não utilizadas — Tipo ' + TIPO_LBL[lotTipo], ref: tmp.textContent,
     totais: [['Vagas disponibilizadas', T.total], ['Utilizadas', T.util], ['Não utilizadas', doTipo.length]],
-    head: ['Município','Escola','Disciplina','CH','Situação','Motivo informado','Informado pelo Admissional em'],
-    rows: doTipo.map(function(v){ return [v.mun, v.esc, v.disc, v.ch, 'Não utilizada', v.motivo, v.info]; })
+    head: ['Município','Escola','Disciplina','CH','Situação','Motivo informado','Informado pelo Admissional em','Observação'],
+    rows: doTipo.map(function(v){ return [v.mun, v.esc, v.disc, v.ch, 'Não utilizada', v.motivo, v.info, v.obs || '—']; })
   });
 }
 function vnBaixar(){ vnPdf().then(function(doc){ doc.save('vagas_nao_utilizadas_' + lotTipo.toLowerCase().normalize('NFD').split('').filter(function(c){ return c < '̀' || c > 'ͯ'; }).join('') + '.pdf'); }).catch(function(e){ alert(e.message); }); }
