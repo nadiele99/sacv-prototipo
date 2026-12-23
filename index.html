@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>SACV · Protótipo de Baixa Fidelidade</title>
+<title>SACV · Protótipo de Média Fidelidade</title>
 <style>
   :root{
     --navy-900:#0F1B33;
@@ -702,7 +702,7 @@ svg.lucide{stroke-width:2;}
 </head>
 <body>
 <div id="protoBar">
-  <span><b>SACV</b> · protótipo de fluxo (baixa fidelidade)</span>
+  <span><b>SACV</b> · protótipo de fluxo (média fidelidade)</span>
   <div class="seg">
     <button id="segAnalista" class="active" onclick="setPerfil('analista')">Análise</button>
     <button id="segGerente" onclick="setPerfil('gerente')">Gerentes</button>
@@ -1203,7 +1203,7 @@ svg.lucide{stroke-width:2;}
                   <tbody id="gcBody"></tbody>
                 </table>
               </div>
-              <div class="legend">Protótipo de baixa fidelidade: municípios, comunidades e quantidades são exemplos, no formato do relatório que a GELOT envia hoje ao GAAS. O arquivo extraído deve ser enviado manualmente à Gerente Superior, fora do SACV (RN028).</div>
+              <div class="legend">Protótipo de média fidelidade: municípios, comunidades e quantidades são exemplos, no formato do relatório que a GELOT envia hoje ao GAAS. O arquivo extraído deve ser enviado manualmente à Gerente Superior, fora do SACV (RN028).</div>
               <div class="actions-row between" style="margin-top:18px;">
                 <button class="btn btn-outline" onclick="go('G4')"><i data-lucide="arrow-left" class="lucide-ic"></i> Voltar à revisão</button>
                 <button class="btn btn-navy" id="gcBtnExtrair" onclick="extrairRelatorioFinal()"><i data-lucide="download" class="lucide-ic"></i> Extrair relatório final</button>
@@ -1236,7 +1236,7 @@ svg.lucide{stroke-width:2;}
               <div class="kpi-row" id="g4KpiRow"></div>
               <div class="field-head" style="margin-top:22px;"><label>Municípios deste ciclo</label></div>
               <div class="muni-list" id="g4MuniList"></div>
-              <div class="legend" id="g4DadosNota" style="display:none;">Protótipo de baixa fidelidade: nomes, analistas e cargas são fictícios, mas a lista mostra os municípios do ciclo (fechados, em análise e não reivindicados), no mesmo total do KPI "municípios fechados no ciclo". Nota de prototipagem: em regra (RN039/RF029), "Baixar relatório final" só apareceria quando todos os municípios estivessem fechados · por enquanto, para facilitar testar o fluxo, ele fica sempre disponível aqui.</div>
+              <div class="legend" id="g4DadosNota" style="display:none;">Protótipo de média fidelidade: nomes, analistas e cargas são fictícios, mas a lista mostra os municípios do ciclo (fechados, em análise e não reivindicados), no mesmo total do KPI "municípios fechados no ciclo". Nota de prototipagem: em regra (RN039/RF029), "Baixar relatório final" só apareceria quando todos os municípios estivessem fechados · por enquanto, para facilitar testar o fluxo, ele fica sempre disponível aqui.</div>
               <div class="actions-row between" style="margin-top:18px;">
                 <button class="btn btn-outline" onclick="go('G1')"><i data-lucide="arrow-left" class="lucide-ic"></i> Voltar ao painel do ciclo</button>
                 <div style="display:flex;gap:10px;" id="g4BtnRelatorioFinalWrap">
@@ -4829,7 +4829,7 @@ function renderVagasNu(){
   var T = VAGAS_TOT[lotTipo];
   var kpi = function(n,l,c){ return '<div style="flex:1;background:#fff;border:1.5px solid var(--gray-200);border-radius:10px;padding:12px 16px;"><div style="font-size:24px;font-weight:700;color:'+c+';">'+n+'</div><div style="font-size:12px;color:var(--muted);">'+l+'</div></div>'; };
   document.getElementById('vnKpi'+s).innerHTML = kpi(T.total,'Vagas disponibilizadas (Tipo '+TIPO_LBL[lotTipo]+')','var(--navy-700)') + kpi(T.util,'Utilizadas (informadas pelo Admissional)','var(--green-dark)') + kpi(doTipo.length,'Não utilizadas (continuam no banco)','#8A6100');
-  document.getElementById('vnBody'+s).innerHTML = rows.length ? rows.map(function(v){ return '<tr><td>'+v.mun+'</td><td>'+v.esc+'</td><td>'+v.disc+'</td><td>'+v.ch+'</td><td><span class="badge yellow">Não utilizada</span></td><td style="font-weight:700;">'+v.motivo+'</td><td>'+v.info+'</td><td>'+(v.obs ? '<button class="btn btn-outline" style="padding:5px 10px;font-size:11.5px;white-space:nowrap;" onclick="vnObs('+VAGAS_NU.indexOf(v)+')"><i data-lucide="file-text" class="lucide-ic"></i> Ver observação</button>' : '<span style="color:var(--muted);">—</span>')+'</td></tr>'; }).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma vaga encontrada.</td></tr>';
+  document.getElementById('vnBody'+s).innerHTML = rows.length ? rows.map(function(v){ var chip = '<span style="display:inline-block;padding:4px 10px;border-radius:999px;background:#EEF1FA;border:1px solid #E1E6F3;color:var(--navy-700);font-size:12px;font-weight:600;white-space:nowrap;">'+v.motivo+'</span>'; return '<tr><td style="vertical-align:middle;">'+v.mun+'</td><td style="vertical-align:middle;">'+v.esc+'</td><td style="vertical-align:middle;">'+v.disc+'</td><td style="vertical-align:middle;">'+v.ch+'</td><td style="vertical-align:middle;"><span class="badge yellow">Não utilizada</span></td><td style="vertical-align:middle;">'+chip+'</td><td style="vertical-align:middle;">'+v.info+'</td><td style="vertical-align:middle;">'+(v.obs ? '<button class="btn btn-outline" style="padding:5px 10px;font-size:11.5px;white-space:nowrap;" onclick="vnObs('+VAGAS_NU.indexOf(v)+')"><i data-lucide="file-text" class="lucide-ic"></i> Ver observação</button>' : '<span style="color:var(--muted);">—</span>')+'</td></tr>'; }).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma vaga encontrada.</td></tr>';
 }
 function vnObs(i){
   var v = VAGAS_NU[i], box = document.getElementById('modalBox');
