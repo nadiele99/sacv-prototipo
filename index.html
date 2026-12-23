@@ -637,7 +637,12 @@ svg.lucide{stroke-width:2;}
   .lot-filtros input{min-width:260px;}
   .lot-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;}
   .lot-sec{font-size:12px;font-weight:700;color:var(--navy-700);text-transform:uppercase;letter-spacing:.04em;border-bottom:1.5px solid var(--gray-200);padding-bottom:6px;margin:18px 0 12px;}
-  .modal-aviso.comprovante{width:640px;}
+  .modal-aviso.comprovante{width:720px;max-width:96vw;}
+  .comp-cg{table-layout:auto;}
+  .comp-cg th{text-align:left;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;padding:6px 6px;border-bottom:1.5px solid var(--gray-300);white-space:nowrap;}
+  .comp-cg td,.comp-cg td:first-child{width:auto;padding:7px 6px;font-size:12.5px;font-weight:400;color:inherit;text-transform:none;}
+  .comp-cg td:first-child{font-weight:700;color:var(--navy-700);white-space:nowrap;}
+  .comp-cg td:last-child{white-space:nowrap;font-weight:700;}
   .comp-doc{border:1.5px solid var(--gray-300);border-radius:8px;padding:20px 24px;background:#fff;}
   .comp-head{text-align:center;border-bottom:2px solid var(--navy-700);padding-bottom:10px;margin-bottom:14px;}
   .comp-head .org{font-size:11.5px;font-weight:700;color:var(--navy-700);letter-spacing:.05em;}
@@ -1293,8 +1298,8 @@ const flows = {
     {id:'A3', label:'Análise/filtro'},
     {id:'A5', label:'Conclusão'},
     {id:'LTa', label:'Lotações'},
-    {id:'CSa', label:'Consulta por servidor'},
-    {id:'VNa', label:'Vagas não utilizadas'},
+    /* OCULTO (reativar quando solicitado) {id:'CSa', label:'Consulta por servidor'}, */
+    /* OCULTO (reativar quando solicitado) {id:'VNa', label:'Vagas não utilizadas'}, */
   ],
   gerente: [
     {id:'GB', label:'Base do SILS'},
@@ -1303,8 +1308,8 @@ const flows = {
     {id:'G1', label:'Painel Gerente'},
     {id:'G4', label:'Revisão e consolidado'},
     {id:'LTg', label:'Lotações'},
-    {id:'CSg', label:'Consulta por servidor'},
-    {id:'VNg', label:'Vagas não utilizadas'},
+    /* OCULTO (reativar quando solicitado) {id:'CSg', label:'Consulta por servidor'}, */
+    /* OCULTO (reativar quando solicitado) {id:'VNg', label:'Vagas não utilizadas'}, */
     {id:'GC', label:'Consolidado final'},
   ]
 };
@@ -4698,13 +4703,13 @@ function verComprovante(id, novo){
   box.className = 'modal-aviso comprovante'; box.style.width = '';
   var c = compCampos(l);
   var rows = function(a){ return a.map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join(''); };
-  var cg = c.cargas.map(function(r){ return '<tr>' + r.map(function(x){ return '<td>' + x + '</td>'; }).join('') + '</tr>'; }).join('');
+  var cg = c.cargas.map(function(r){ return '<tr>' + r.map(function(x, j){ return '<td>' + (j === 4 ? '<span class="badge ' + (x === 'Convocação' ? 'green' : 'gray') + '">' + x + '</span>' : x) + '</td>'; }).join('') + '</tr>'; }).join('');
   var tit = 'font-weight:700;margin:14px 0 6px;color:var(--navy-700);';
   box.innerHTML = (novo ? '<div class="note" style="margin-bottom:12px;"><i data-lucide="check" class="lucide-ic"></i> Lotação registrada. Dados e comprovante enviados ao Sistema Admissional.</div>' : '')
     + '<div class="comp-doc"><div class="comp-head"><div class="org">GOVERNO DO ESTADO DO AMAZONAS · SEDUC-AM · GELOT</div><h3>Consulta Lotação do Servidor</h3><div class="num">Nº ' + l.n + ' · emitido em ' + l.em + '</div></div>'
     + '<table class="comp-tbl">' + rows(c.srv) + '</table>'
     + '<div style="' + tit + '">Lotação</div><table class="comp-tbl">' + rows(c.lot) + '</table>'
-    + '<div style="' + tit + '">Carga horária</div><table class="comp-tbl"><thead><tr><td><b>Nº da carga</b></td><td><b>Escola</b></td><td><b>Turno</b></td><td><b>Disciplina</b></td><td><b>Papel</b></td><td><b>Horas</b></td></tr></thead><tbody>' + cg + '</tbody></table>'
+    + '<div style="' + tit + '">Carga horária</div><table class="comp-tbl comp-cg"><thead><tr><th>Nº da carga</th><th>Escola</th><th>Turno</th><th>Disciplina</th><th>Papel</th><th>Horas</th></tr></thead><tbody>' + cg + '</tbody></table>'
     + '<div style="font-size:11.5px;color:var(--muted);margin-top:12px;">Modelo baseado na tela "Consulta Lotação Servidor" do SILS. CPF mascarado.</div></div>'
     + '<div class="actions" style="margin-top:16px;"><button class="btn btn-outline" onclick="closeModal()">Fechar</button><button class="btn btn-outline" onclick="compPdf(' + id + ')"><i data-lucide="download" class="lucide-ic"></i> Baixar PDF</button><button class="btn btn-navy" onclick="window.print()">Imprimir</button></div>';
   document.getElementById('overlay').classList.add('show');
