@@ -4610,7 +4610,7 @@ function renderReg(){
   h += '<table><thead><tr><th>Vaga (carga)</th><th>Horas da carga</th><th>Horas a lotar</th><th>Papel na lotação</th><th></th></tr></thead><tbody>';
   reg.itens.forEach(function(it, i){
     var v = vagaById(it.vagaId), sd = saldoVaga(v, reg.id);
-    h += '<tr><td><b>' + v.mun + '</b> · ' + v.esc + '<div style="font-size:12px;color:var(--muted);">' + v.disc + ' · Tipo ' + TIPO_LBL[v.tipo] + (v.integral ? ' · escola integral' : '') + '</div></td>'
+    h += '<tr><td><b>' + v.mun + '</b> · ' + v.esc + '<div style="margin-top:6px;"><span style="display:inline-block;background:#E6EEFA;color:var(--navy-700);border:1px solid #B9CDEB;border-radius:999px;padding:3px 12px;font-size:15px;font-weight:700;">' + v.disc + '</span></div><div style="font-size:12px;color:var(--muted);margin-top:4px;">Tipo ' + TIPO_LBL[v.tipo] + (v.integral ? ' · escola integral' : '') + '</div></td>'
       + '<td><div style="font-size:20px;font-weight:700;color:var(--navy-700);line-height:1.1;">' + sd + 'h livres</div><div style="font-size:12px;color:var(--muted);">vaga de ' + v.ch + 'h</div></td>'
       + '<td><input type="number" min="1" max="' + sd + '" placeholder="0" value="' + (it.horas || '') + '" style="width:70px;" oninput="regItem(' + i + ',\'horas\',this.value)"></td>'
       + '<td><select onchange="regPapel(' + i + ',this.value)"><option' + (it.papel === 'Convocação' ? ' selected' : '') + '>Convocação</option><option' + (it.papel === 'Complementar' ? ' selected' : '') + '>Complementar</option></select>' + revHint(it, v) + '</td>'
